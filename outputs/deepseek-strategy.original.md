@@ -4,8 +4,8 @@ document_id: "TKBSdn2cuoVRFzx7xkdcDEh9nYd"
 document_revision: 1511
 exported_at: "2026-09-13T16:42:38+08:00"
 export_method: "lark-cli; user identity"
-export_note: "原文措辞、错字和未完成句均保留；飞书提示块转换为 Markdown 引用块；内嵌论文表展开为 Markdown 表格。"
-image_status: "3 张图片已保存到 article-assets，正文图片使用本地相对路径。"
+export_note: "基于飞书版本 1511 导出；提示块转换为 Markdown 引用块，内嵌论文表展开为 Markdown 表格；本地正文已补充 0731 同期配图及 Luna 降价背景。"
+image_status: "4 张图片已保存到 article-assets，正文图片使用本地相对路径。"
 ---
 # DeepSeek V4 Flash - 读懂DeepSeek的战略性放弃
 
@@ -14,6 +14,18 @@ image_status: "3 张图片已保存到 article-assets，正文图片使用本地
 ## 一、DeepSeek 大模型的战略选择/结果
 
 ### 1.1 斩杀线之后的大模型竞争格局
+
+先把时间拉回到 2026 年 7 月 31 日，看看 DeepSeek-V4-Flash-0731 正式发布时的竞争格局。
+
+![2026 年 7 月 31 日 Artificial Analysis 同期评测：上半图为能力排名，下半图为能力与任务成本；DeepSeek V4 Flash 0731 与 Luna max 均位于当时的帕累托前沿。](article-assets/04-aa-0731-official.jpg)
+
+*图源：[Artificial Analysis 2026 年 7 月 31 日评测](https://artificialanalysis.ai/articles/deepseek-v4-flash-0731-scores-50-on-the-artificial-analysis-intelligence-index-10-points-above-previous-deepseek-v4-flash)，采用当时的 Intelligence Index v4.1 和 API 价格。*
+
+**这里有个关键背景：图里的 Luna max，已经是价格砍掉 80% 之后的 Luna。** 按 OpenAI 官方公告的日期，就在 DeepSeek-V4-Flash-0731 正式发布的前一天——**2026 年 7 月 30 日**——OpenAI 一次性把 GPT-5.6 Luna 的 API 价格降低了 **80%**：每百万 token 的输入价格从 1 美元降到 0.20 美元，输出价格从 6 美元降到 1.20 美元。这次大降价把 Luna 的成本位置明显向左推，让它以更低的价格加入了这条性价比战线。[OpenAI 降价公告](https://openai.com/index/advancing-the-price-performance-frontier-with-gpt-5-6/)
+
+即便如此，AA 的同期评测里，**0731 的任务成本仍比降价后的 Luna max 低约 60%，两者的能力指数只差 1 分：Luna max 为 51，0731 为 50。** 在我看来，这才是当时值得关注的竞争强度：Luna 已经一刀砍掉了八成价格，DeepSeek 仍然在相近的能力水平上留出了明显的成本空间。[AA 同期比较](https://artificialanalysis.ai/articles/deepseek-v4-flash-0731-scores-50-on-the-artificial-analysis-intelligence-index-10-points-above-previous-deepseek-v4-flash)
+
+再看 9 月 11 日的截图，后续模型已经进一步改变了这片战场。两张图反映各自时点的竞争位置；期间 AA 的评测口径从 v4.1 更新到 v4.3，不能把两图的分数变化直接当成模型能力的升降。[AA 指数更新说明](https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v4-3)
 
 ![这是一张用于展示大模型性能与成本关系的散点图，标题为“Intelligence Index vs. Cost per Intelligence Index Task”，统计了646个模型，重点呈现DeepSeek相关模型的对应位置。图中浅色绿色的“Most attractive quadrant”即DeepSeek定义的“斩杀区”，标注了该区域的帕累托最优模型为GLM-5.3-Flash，还标注了DeepSeek-V4 Flash、DeepSeek-V4 Pro等DeepSeek推出的模型，它们在图中对应“斩杀区”附近的位置，直观体现了大模型在该项任务上的智能指数与每任务成本的对应关系，契合DeepSeek大模型战略选择相关内容的图示说明。](article-assets/01-intelligence-cost.png)
 

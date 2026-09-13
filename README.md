@@ -9,6 +9,12 @@
 
 正文配图保存在 `outputs/article-assets/`，使用相对路径引用。
 
+## 讨论与资料
+
+- [逐章修改讨论稿](outputs/deepseek-strategy.revision-discussion.md)
+- [0731 同期竞争格局图的来源](outputs/0731-competition-source.md)
+- [Luna 定价时间线](outputs/luna-pricing-timeline.md)
+
 ## 版本管理
 
 Git 记录从已有的本地正文备份开始建立；历史快照的提交时间是本次建库时间，不代表原文的实际写作时间，也不代表完整的飞书编辑历史。
