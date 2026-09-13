@@ -1,0 +1,9 @@
+/work/
+/outputs/feishu-cli-login.png
+/outputs/feishu-media-download-auth.png
+.DS_Store
+.env
+.env.*
+*.key
+*.pem
+__pycache__/
