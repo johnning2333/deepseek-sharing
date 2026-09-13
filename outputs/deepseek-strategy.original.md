@@ -16,7 +16,7 @@ image_status: "4 张图片已保存到 article-assets，正文图片使用本地
 
 ### 1.1 Flash 模型带来的性价比竞争
 
-先把时间拉回到 2026 年 7 月 31 日，看看 DeepSeek-V4-Flash-0731 正式发布时的竞争格局。
+最近常被提起的“DeepSeek 斩杀线”，把大模型竞争中的成本问题摆到了台前：相近的能力，完成同样任务的成本可以差多少。先把时间拉回到 2026 年 7 月 31 日，看看 DeepSeek-V4-Flash-0731 正式发布时的竞争格局。
 
 ![2026 年 7 月 31 日 Artificial Analysis 同期评测：上半图为能力排名，下半图为能力与任务成本；DeepSeek V4 Flash 0731 与 Luna max 均位于当时的帕累托前沿。](article-assets/04-aa-0731-official.jpg)
 
@@ -26,21 +26,17 @@ image_status: "4 张图片已保存到 article-assets，正文图片使用本地
 
 即便如此，AA 的同期评测里，**0731 的任务成本仍比降价后的 Luna max 低约 60%，两者的能力指数只差 1 分：Luna max 为 51，0731 为 50。** 在我看来，这才是当时值得关注的竞争强度：Luna 已经一刀砍掉了八成价格，DeepSeek 仍然在相近的能力水平上留出了明显的成本空间。[AA 同期比较](https://artificialanalysis.ai/articles/deepseek-v4-flash-0731-scores-50-on-the-artificial-analysis-intelligence-index-10-points-above-previous-deepseek-v4-flash)
 
-再看 9 月 11 日的截图，后续模型已经进一步改变了这片战场。两张图反映各自时点的竞争位置；期间 AA 的评测口径从 v4.1 更新到 v4.3，不能把两图的分数变化直接当成模型能力的升降。[AA 指数更新说明](https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v4-3)
+再把时间推到 9 月 11 日，GLM-5.3-Flash 等后续模型已经改变了左上角的竞争格局。
 
-![这是一张用于展示大模型性能与成本关系的散点图，标题为“Intelligence Index vs. Cost per Intelligence Index Task”，统计了646个模型，重点呈现DeepSeek相关模型的对应位置。图中浅色绿色的“Most attractive quadrant”即DeepSeek定义的“斩杀区”，标注了该区域的帕累托最优模型为GLM-5.3-Flash，还标注了DeepSeek-V4 Flash、DeepSeek-V4 Pro等DeepSeek推出的模型，它们在图中对应“斩杀区”附近的位置，直观体现了大模型在该项任务上的智能指数与每任务成本的对应关系，契合DeepSeek大模型战略选择相关内容的图示说明。](article-assets/01-intelligence-cost.png)
+![2026 年 9 月 11 日 Artificial Analysis 能力—任务成本图：展示从 646 个模型中选出的 26 个模型，GLM-5.3-Flash 位于左上角绿色区间的帕累托前沿。](article-assets/01-intelligence-cost.png)
 
-\*图片截于0911
+*截图时间：2026 年 9 月 11 日。两图采用各自时点的评测与价格口径，期间 AA 指数从 v4.1 更新到 v4.3，分数变化不能直接解释为模型能力的升降。[AA 指数更新说明](https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v4-3)*
 
-相信大家最近都刷到过著名的DeepSeek斩杀线（截止到0911，斩杀区的帕累托最优已经是GLM-5.3-Flash），图中绿色区间就是"斩杀区"。这是DeepSeek定义出来的一片区域，排除掉在其之后发布的模型，这个区间真正引起主流厂商的旗舰/次旗舰模型角逐，就是在DeepSeek-V4-Flash的发布。
+截至这张截图，GLM-5.3-Flash 已经站上了绿色区间的帕累托前沿。这片区域的领先者会变化，而在我看来，0731 的意义在于把“相近能力下大幅降低成本”这条竞争路线推到了台前。
 
+这与 Anthropic 围绕 Coding 形成竞争焦点有相似之处：DeepSeek 把效率与成本摆到了更醒目的位置。对应到公司的战略选择，就能看到两条战线：一条是右上角的高价区，争取领先智能带来的溢价；另一条是左上角的性价比区，紧跟前沿能力，把效率做上去，押注以较低的短期溢价换取更长期的应用生态位。
 
-
-我觉得这是继Anthropic开辟出Coding这个赛道之后，DeepSeek 在这个领域发掘的新战线。战线一是右上角高价区，大家充分竞逐模型智力溢出带来的高溢价（Fable、Astra、K3、GLM5.3）；战线二是左上角性价比区，我紧跟SOTA模型，做好模型效率，押注的是舍弃短期的智能溢价，换取更长期的应用生态位。
-
-
-
-为了便于理解，我举一个比较失真的例子用于比较，现在的竞争格局类似于App Store发明之前的安卓手机和苹果手机的战争
+用一个不完全贴切的比喻来理解这种分野，就有点像苹果与安卓对长期生态位的争夺。
 
 ![图片以手机战争为喻，对比苹果和安卓路线。苹果路线强调单台赚得多，领先体验换取高溢价；安卓路线追求更多用户与开发者，追近体验降低门槛。两者均争夺长期生态位。图中苹果手机旁有“苹果路线”“单台赚得多”“领先体验，换取高溢价”字样，安卓手机旁有“安卓路线”“更多用户与开发者”“追近体验，降低门槛”字样，直观呈现两种路线的差异。](article-assets/02-apple-android.png)
 
