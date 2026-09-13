@@ -4,16 +4,17 @@ document_id: "TKBSdn2cuoVRFzx7xkdcDEh9nYd"
 document_revision: 1511
 exported_at: "2026-09-13T16:42:38+08:00"
 export_method: "lark-cli; user identity"
-export_note: "基于飞书版本 1511 导出；提示块转换为 Markdown 引用块，内嵌论文表展开为 Markdown 表格；本地正文已补充 0731 同期配图及 Luna 降价背景。"
+export_note: "基于飞书版本 1511 及本地 0731 补充段落，按已确认大纲重组；迁入已有内容，补充必要衔接和已核实的技术表述，未写部分留空。"
 image_status: "4 张图片已保存到 article-assets，正文图片使用本地相对路径。"
 ---
+
 # DeepSeek V4 Flash - 读懂DeepSeek的战略性放弃
 
 > 🥷 **个人暴论：DeepSeek-V4-Flash-0731 是2026年对大模型竞争格局影响最大的模型**
 
-## 一、DeepSeek 大模型的战略选择/结果
+## 1. DeepSeek 的战略选择与竞争格局
 
-### 1.1 斩杀线之后的大模型竞争格局
+### 1.1 Flash 模型带来的性价比竞争
 
 先把时间拉回到 2026 年 7 月 31 日，看看 DeepSeek-V4-Flash-0731 正式发布时的竞争格局。
 
@@ -45,7 +46,7 @@ image_status: "4 张图片已保存到 article-assets，正文图片使用本地
 
 一个手机战争的例子
 
-### 1.2 后斩杀线时代的战略选择
+### 1.2 DeepSeek 与主流厂商的战略选择
 
 > 🧑‍🦽 楚汉争霸时，刘邦退守汉中，不争一时之关中；暗度陈仓，再取三秦而争天下。
 
@@ -66,21 +67,16 @@ image_status: "4 张图片已保存到 article-assets，正文图片使用本地
 - **Seed：**隐身中；
 - **Alibaba：**继续维持之前多尺寸路线，再次我全都要；
 
-
-
-## 二、为什么（公司战略）
+## 2. 效率优先的战略动因与竞争优势
 
 > 🧑‍🦽 **幻想时刻：**假如你是梁文锋，你为什么会这么做......
 
-### 2.1 资源不足
+### 2.1 资源约束与竞争起点
 
-- **硬件问题：**资源对比美国同行实在差了太多（训练卡、数据质量、推理卡和资金规模），不具备和国际大厂在正面战场掰手腕的可能性；只能退一步押注应用生态的位置，而开启下一阶段的钥匙
+- **硬件问题：**资源对比美国同行实在差了太多（训练卡、数据质量、推理卡和资金规模），不具备和国际大厂在正面战场掰手腕的可能性；只能退一步押注应用生态的位置，把效率与应用生态当作开启下一阶段的钥匙。
 - **用户规模/质量差距太大：**OpenAI和Anthropic之前的生态位和定价策略本身就帮他们筛选出一批价值最高的用户（"苹果公司"），这批客户的粘性、撒币慷慨程度、贡献的数据质量都远远超过其他公司；
-- 
 
-
-
-### 2.2 DeepSeek一贯的效率信仰
+### 2.2 长期积累的效率路线
 
 | 模型 | 论文完整名称 | 论文日期 |
 | --- | --- | --- |
@@ -96,37 +92,64 @@ image_status: "4 张图片已保存到 article-assets，正文图片使用本地
 
 我们可以从这一连串的工作List里面看到，从始至终，DeepSeek在大模型领域一直非常强调Efficient，直接在标题里面出现的次数都非常多。即使标题里面没有出现的代表作，正文里其实也花了很多的篇幅介绍架构效率和推理效率优化。
 
+### 2.3 Agent 时代的成本需求与规模优势
 
+## 3. 从效率战略到技术执行
 
+定好效率优先的方向之后，接下来要看：DeepSeek V4 Flash 如何通过模型结构和推理服务，把“便宜且快速”落实到具体环节。
 
+### 3.1 推理成本拆解与优化优先级
 
-## 三、DeepSeek的战术与执行
+### 3.2 参数效率与低精度计算
 
-推理服务
+#### 3.2.1 MoE 与 Engram：容量、记忆与激活开销
 
+- 参数稀疏（激活比极低）。
 
+#### 3.2.2 FP4 与量化感知训练：精度和成本的取舍
 
-### DeepSeek V4 Flash为什么能够这么便宜且快速？
+- 预训练采用混合精度训练。
+- 后训练引入 FP4 量化感知训练。
+- 需要区分被量化的对象和前后向过程：以 V4 的 MoE 专家权重为例，前向将权重量化到 FP4 后反量化到 FP8 计算，反向将梯度传回 FP32 主权重。
 
-- Dspark
+[V4 技术报告：FP4 量化感知训练](https://arxiv.org/html/2606.19348v1#S5.SS2.SSS1)
 
-  - 训练：预训练MTP、后训练Dspark
-  - 从DeepSeekV3 MTP-1 -> DFlash -> Dspark
-- 精度稀疏（FP4）
+### 3.3 Attention 与 KV Cache 优化
 
-  - 预训练的时候高精度
-  - 后训练时候低精度
-  - 后训练前向时部分输出FP4量化，但是梯度回传时不做梯度量化
-- 参数稀疏（激活比极低）
-- 上下文稀疏（CSA/HCA->CSA2）
+#### 3.3.1 MLA 与 DSA：表示压缩与稀疏读取
 
-  - [从 GQA/MQA ->DeepSeek V2 MLA -> DeepSeek V3.2 NSA -> DeepSeek V4 CSA/HCA](https://github.com/ForceInjection/AI-fundamentals/blob/main/09_inference_system/vllm/module_analysis/deepseek_attention_evolution_mla_to_csa_hca.md)
+- [从 GQA/MQA，到 DeepSeek V2 MLA，再到 DeepSeek V3.2 DSA](https://github.com/ForceInjection/AI-fundamentals/blob/main/09_inference_system/vllm/module_analysis/deepseek_attention_evolution_mla_to_csa_hca.md)。
 
+#### 3.3.2 CSA/HCA 与 CSA2：上下文压缩与跨层复用
 
+- 上下文压缩与稀疏化：DeepSeek V4 的 CSA/HCA → V4.1 的 CSA2。
 
+#### 3.3.3 缓存分层与 SWA 状态恢复
 
+### 3.4 输入与输出阶段的推理加速
 
-【参考文献/视频】
+#### 3.4.1 CED：减少输入阶段的计算
+
+#### 3.4.2 从 MTP 到 DSpark：草稿生成与验证调度
+
+- 从 DeepSeek V3 的 MTP-1，到 DFlash，再到 DSpark。
+- 训练阶段需按版本区分：V4 预训练保留 MTP；V4.1 在骨干预训练结束后冻结骨干、单独训练 DSpark，并在后训练中持续适配。
+
+[V4 技术报告：MTP](https://arxiv.org/html/2606.19348v1#S2.SS1)；[V4.1 技术报告 §2.4.3：DSpark](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
+
+### 3.5 算法与系统的协同落地
+
+#### 3.5.1 mHC、算子融合与访存优化
+
+#### 3.5.2 通信、负载均衡与服务吞吐
+
+## 4. 执行成效、经验与展望
+
+### 4.1 效率优化的执行成效与方法启发
+
+### 4.2 效率路线的竞争边界与后续展望
+
+## 参考文献/视频
 
 [DeepSeek-R1之前论文简介视频](http://bilibili.com/video/BV1xuK5eREJi/)
 

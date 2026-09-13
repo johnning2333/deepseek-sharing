@@ -9,6 +9,8 @@
 
 正文配图保存在 `outputs/article-assets/`，使用相对路径引用。
 
+当前版本为 `v0.3-outline`：已按四章大纲迁入现有内容，尚未讨论的章节保持留空。
+
 ## 讨论与资料
 
 - [逐章修改讨论稿](outputs/deepseek-strategy.revision-discussion.md)
