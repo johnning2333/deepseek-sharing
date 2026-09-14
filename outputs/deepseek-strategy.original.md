@@ -139,7 +139,7 @@
 
 *配置依据：[V3 §4.2](https://arxiv.org/html/2412.19437v2#S4.SS2)、[V4 §2.1、§4.2.1](https://arxiv.org/html/2606.19348v1)。V4 Flash 0731 沿用该架构；V4.1 Flash 依据[报告 §4.2.1](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)、[发布配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/config.json)及[Gate/MoE 参考实现](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/inference/model.py)。表中 V4.1 参数按报告的主干、Engram 分项口径列示。*
 
-- **MoE 结构逐渐统一，浅层的特殊处理逐步减少。** V3 前几层保留 Dense，V4 Flash 将它们换成 Hash MoE，先把稀疏计算扩展到所有层；到 V4.1 Flash，公开实现中的浅层也使用学习路由。沿着这三代看，模型逐渐从“部分层采用 MoE”走向更统一的专家结构。浅层先用固定映射、再使用学习路由，是这条变化中值得关注的步骤。[V4 §2.1](https://arxiv.org/html/2606.19348v1#S2.SS1)、[V4.1 参考实现](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/inference/model.py)
+- **MoE 结构逐渐统一，浅层的特殊处理逐步减少。** V3 前几层保留 Dense，V4 Flash 将它们换成 Hash MoE，先把稀疏计算扩展到所有层；到 V4.1 Flash，公开实现中的浅层也使用学习路由。沿着这三代看，模型逐渐从“部分层采用 MoE”走向更统一的专家结构。[V4 §2.1](https://arxiv.org/html/2606.19348v1#S2.SS1)、[V4.1 参考实现](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/inference/model.py)
 
 - **放宽专家选择限制，用负载均衡和系统优化承接执行成本。** V3 为控制通信，将每个 token 的目标节点限制在最多 4 个；V4 Flash 放开这一上限，并重新设计专家并行，让计算与通信更充分地重叠。V4.1 Flash 又把负载修正细化到图像、文本各自的专家使用情况，避免总负载均衡掩盖某一模态的热点。这里体现出的工作方向是：给路由更多选择空间，再通过更细的均衡与系统调度承担执行成本。节点上限有明确的通信动机；浅层 Dense、Hash 路由的变化，则不宜全部归因于负载均衡。[V3 §4.2](https://arxiv.org/html/2412.19437v2#S4.SS2)、[V4.1 §2.1.1](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
 
