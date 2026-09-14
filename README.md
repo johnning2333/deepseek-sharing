@@ -10,7 +10,7 @@
 
 正文配图保存在 `outputs/article-assets/`，使用相对路径引用。
 
-当前版本为 `v0.32-attention-overview-image`：3.3 引言后新增 Attention 演进总览图，概括每代的问题、做法与保留开销。
+当前版本为 `v0.33-attention-image-style`：Attention 演进图统一为低饱和青绿配色、细线条与简洁排版，内容保持一致。
 
 ## 讨论与资料
 
