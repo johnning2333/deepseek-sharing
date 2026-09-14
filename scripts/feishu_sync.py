@@ -171,7 +171,7 @@ def prepare(state):
     md = md.replace(anchor, '<html5-block path="@work/feishu-sync-cache/widget.html"></html5-block>\n\n'+anchor)
     md = md.replace('[单独打开三种架构的 KV Cache 对比演示](kv-cache-comparison.html)', '三种架构的 KV Cache 对比演示见下方。')
     md = re.sub(r'(\*\*\d{4}-\d{2}-\d{2}\*\*)\*',r'\1\\*',md)
-    js = 'import{marked}from '+json.dumps(str(MARKED))+';let s="";for await(const c of process.stdin)s+=c;process.stdout.write(marked.parse(s));'
+    js = 'import{marked}from '+json.dumps(str(MARKED))+';process.stdin.setEncoding("utf8");let s="";for await(const c of process.stdin)s+=c;process.stdout.write(marked.parse(s));'
     r = subprocess.run([str(NODE),'--input-type=module','-e',js],input=md,text=True,capture_output=True,check=True)
     root=parse(flatten(r.stdout))
     for table in root.findall('.//table'):

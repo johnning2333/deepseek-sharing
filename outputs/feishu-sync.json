@@ -2,9 +2,9 @@
   "source_url": "https://xiaopeng.feishu.cn/wiki/LT44wCg3GiEVVUk8QT3c7g4fnwd",
   "document_id": "TKBSdn2cuoVRFzx7xkdcDEh9nYd",
   "title": "DeepSeek Flash系列 - 读懂DeepSeek的战略性放弃",
-  "revision_id": 1588,
+  "revision_id": 1646,
   "synced_at": "2026-09-14T11:46:43.380656+00:00",
-  "markdown_sha256": "2a63c2b835b22aa5f8727cdb954a1fb0d91a9062b44bc478ad1acf30a4779da5",
+  "markdown_sha256": "54f1f2f9288aebfddcb1c9ffd334fe21e3772dc144926de31503454b75341c81",
   "verification": {
     "full_text": "matched after whitespace normalization and export adaptations",
     "all_links": "matched",
@@ -16,7 +16,8 @@
     "uploads_this_sync": 0,
     "preserved_remote_column_width": 420,
     "visual_layout": "not inspected in Feishu UI",
-    "html_runtime": "not tested in Feishu UI"
+    "html_runtime": "not tested in Feishu UI",
+    "citation_links": "All numbered references linked; complete text and links match local"
   },
   "transport": "native XML converted from Markdown; list detail blocks flattened to prevent Markdown importer content loss",
   "html_block_ids": [
