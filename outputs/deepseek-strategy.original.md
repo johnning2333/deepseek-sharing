@@ -139,35 +139,15 @@
 
 *配置依据：[V3 §4.2](https://arxiv.org/html/2412.19437v2#S4.SS2)、[V4 §2.1、§4.2.1](https://arxiv.org/html/2606.19348v1)。V4 Flash 0731 沿用该架构；V4.1 Flash 依据[报告 §4.2.1](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)、[发布配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/config.json)及[Gate/MoE 参考实现](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/inference/model.py)。表中 V4.1 参数按报告的主干、Engram 分项口径列示。*
 
-**激活专家从 8 个减到 6 个，是 Flash 控制每步计算的一项直接取舍。** 单看路由专家数量，少了四分之一；算上始终参与的共享专家，则从 9 个专家分支变成 7 个。整网还同时减少层数和隐藏宽度，因此不能把 37B 到 13B 的变化全部归因于 Top-K。专家中间宽度虽然仍为 2048，但输入输出宽度变小，单个专家的参数量也会随之变化。
+**第一条主线，是 MoE 逐渐覆盖整个主干，浅层的特殊处理也在减少。** V3 前几层保留 Dense，V4 Flash 将它们换成 Hash MoE，先把稀疏计算扩展到所有层；到 V4.1 Flash，公开实现中的浅层也使用学习路由。沿着这三代看，模型逐渐从“部分层采用 MoE”走向更统一的专家结构。浅层先用固定映射、再使用学习路由，是这条变化中值得关注的步骤。[V4 §2.1](https://arxiv.org/html/2606.19348v1#S2.SS1)、[V4.1 参考实现](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/inference/model.py)
 
-**V4.1 Flash 增加可选专家，却没有增加每步选中的专家数。** 相比 V4 Flash，路由专家从 256 增到 384，Top-K 仍为 6；同时增加隐藏宽度和专家中间宽度，以较低激活比例容纳更多参数。单看路由专家，选中比例从 `6/256` 降到 `6/384`，但每个专家更大，不能据此断言单步更省。Prefill 8B、Decode 16B 的差异还来自 CED 的不同计算路径，后面单独展开。
+**第二条主线，是减少专家选择的硬限制，同时补强负载均衡和执行能力。** V3 为控制通信，将每个 token 的目标节点限制在最多 4 个；V4 Flash 放开这一上限，并重新设计专家并行，让计算与通信更充分地重叠。V4.1 Flash 又把负载修正细化到图像、文本各自的专家使用情况，避免总负载均衡掩盖某一模态的热点。这里体现出的工作方向是：给路由更多选择空间，再通过更细的均衡与系统调度承担执行成本。节点上限有明确的通信动机；浅层 Dense、Hash 路由的变化，则不宜全部归因于负载均衡。[V3 §4.2](https://arxiv.org/html/2412.19437v2#S4.SS2)、[V4.1 §2.1.1](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
 
-**V4 Flash 用 Hash MoE 替换浅层 Dense，V4.1 Flash 的公开实现则使用学习路由。** Hash 路由根据 token ID 的预定义哈希映射选择专家，同一 token 的目标专家不依赖当前隐藏状态打分；后续层再使用学习得到的路由。理解这个变化只需抓住两点：浅层也有了稀疏容量，浅层专家选择采用了不同机制。V4.1 Flash 的参考实现中，各主干块都调用同一类学习 Gate，未保留这条 token-ID Hash 专家选择路径。它与后面的 Engram 查表作用不同：Hash MoE 选出专家后仍执行 FFN，Engram 则读取训练得到的记忆向量。
+**第三条主线，是把“模型能容纳多少知识”和“每次要做多少计算”进一步分开。** V4 Flash 先缩小主干和激活规模，降低每步计算；V4.1 Flash 则在保持每步选中专家数不变的情况下，扩大专家池，并增加 Engram 记忆。重点从缩小一次计算，推进到用有限计算调用更大的容量。专家本身也在变宽，因此这里追求的是容量与计算之间更好的比例，并不意味着每次迭代的单步计算量都下降。
 
-**V4 Flash 改用 √Softplus，V4.1 Flash 沿用这一评分。** 对路由 logit `z`，新分数为 `√log(1+exp(z))`。从函数形状看，Sigmoid 在较大的正数区间趋近 1，新函数仍可继续增大；这会改变亲和分数及相对权重，但单凭函数形式不能认定它带来多少能力收益。报告同时取消 V3 的路由目标节点上限，让专家选择少一项位置约束，通信效率交由重新设计的专家并行处理。[V4 §2.1](https://arxiv.org/html/2606.19348v1#S2.SS1)
+**Engram 将这条思路从“按需算”推进到“按需读”。** MoE 选中专家后仍要执行 FFN，Engram 则根据近期 token 组合查出训练得到的向量，再由当前隐藏状态决定吸收多少信息。地址可以提前确定，读取便能与主干计算重叠，让一部分常见局部模式通过查表提供。V4.1 Flash 增加这块容量时，还移除了收益不足以抵偿实现成本的短卷积。它的取舍与前面的路由优化一致：保留有价值的能力，把反复发生的计算和数据搬运尽量压低。[Engram 论文 §2](https://arxiv.org/html/2601.07372v1)、[V4.1 §2.4.2](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
 
-**V4 Flash 增加训练稳定措施，V4.1 Flash 明确保留 SwiGLU 截断。** Anticipatory Routing 提前用较早的参数计算并缓存路由索引，训练当前批次时使用这些索引，将路由选择与当前主干更新错开；报告中在检测到 loss spike 后回滚并临时启用，稳定后恢复正常训练。另一项 SwiGLU clamping 直接限制专家内部异常值：线性分支截到 `[-10,10]`，门控分支上界为 10。V4.1 Flash 的配置与参考实现仍采用阈值 10 的 SwiGLU 截断；其报告没有单独确认 Anticipatory Routing 的启用情况。这些措施帮助训练稳定运行，不能直接记作线上推理加速。[V4 §4.2.3](https://arxiv.org/html/2606.19348v1#S4.SS2.SSS3)
-
-**到 V4.1，新的增量是多模态路由均衡和 Engram 记忆。** 图像、文本可能偏好不同专家，因此分别维护负载修正偏置；Engram 则增加一条按需读取的记忆路径。下面重点看它怎样增加容量，以及怎样控制读取代价。
-
-**MoE 已经做到按需计算，Engram 进一步把部分固定模式交给查表。** 常见词组和局部组合会反复出现，每次都通过多层网络重新提取这些模式，也会消耗计算。Engram 给模型增加一块可训练的记忆容量，让网络读取对应向量，再判断当前上下文是否需要它。它与专家分工互补，保留 Transformer 处理长距离关系的能力。
-
-**Engram 把部分局部模式交给可学习的查表记忆。** 它根据最近若干 token 形成 N-gram，通过哈希定位表项，再结合当前隐藏状态决定注入多少信息。可以把它理解成给模型增加一份“训练出来的局部模式索引”：每次只读取少量表项，表的容量可以很大。[Engram 论文 §2](https://arxiv.org/html/2601.07372v1)
-
-**查什么由 token 决定，用多少由当前上下文决定。** 以 token 序列 `a、b、c、d` 为例，当前位置可以取末尾的二元组 `(c,d)`、三元组 `(b,c,d)` 和四元组 `(a,b,c,d)`。这些符号只表示 token ID，不对应固定汉字切分。经过 tokenizer 归一化和多头哈希后，每个组合读取若干表项，将向量拼接并投影为记忆 Key 和 Value；当前隐藏状态与 Key 的匹配程度形成门控，再把门控后的 Value 加回隐藏状态。
-
-```text
-末尾若干 token → 多头哈希 → 查表向量 → Key / Value 投影
-                                      ↓
-当前隐藏状态 ───────────────→ 上下文门控 → 加回隐藏状态
-```
-
-**多头哈希控制表的规模，门控降低错误匹配的影响。** 所有可能的 N-gram 数量太大，不能逐一建表；哈希允许不同组合落在有限地址中，也会产生碰撞。多个独立哈希头提供不同的组合特征，门控再结合当前语境筛选信息。训练时，梯度更新被访问的表项和投影；推理时按地址读取，不把本轮对话实时写进参数表。[Engram §2](https://arxiv.org/html/2601.07372v1#S2)
-
-**查表的成本仍需要系统配合。** V4.1 增加了 196B Engram 参数，利用地址可提前确定的特点，从主机内存预取数据并与计算重叠；这部分仍有随机访问、传输和融合开销。Engram 保存的是训练得到的参数，对话过程中的临时状态仍由上下文与 KV Cache 承担。[V4.1 报告 §2.4.2](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)、[Engram 官方实现](https://github.com/deepseek-ai/Engram)
-
-**V4.1 的取舍，是保留查表主干，简化不划算的附加计算。** 原始 Engram 包含短因果卷积，V4.1 报告说明移除了这一步，因为收益不足以抵偿推理实现的复杂度。其两个 Engram 模块分别放在第 2、15 个块中，覆盖 2、3、4 阶 N-gram，每阶 8 个哈希头。地址只依赖已知 token，所以能提前发起读取；实际代价则取决于表项是否及时到达、投影和门控需要多久。[V4.1 报告 §2.4.2](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
+路由评分、稳定措施和 Engram 查表流程的细节见[技术背景补充](technical-background.md)。
 
 #### 3.2.2 FP4 与量化感知训练：精度和成本的取舍
 
