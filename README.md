@@ -10,7 +10,7 @@
 
 正文配图保存在 `outputs/article-assets/`，使用相对路径引用。
 
-当前版本为 `v0.36-hybrid-attention`：CSA/HCA 合并为混合注意力整体讲解，明确层间交替与局部窗口分工。
+当前版本为 `v0.37-attention-cost-accounting`：3.3.1/3.3.2 用统一例子算清读取、计算范围、单层压缩、跨层共享和实际全局KV占用收益。
 
 ## 讨论与资料
 

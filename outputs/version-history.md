@@ -42,6 +42,7 @@
 | `v0.34-attention-problem-clarity` | 修正 Attention 图第03阶段的问题及做法说明，区分 DSA 少读与 CSA/HCA 少存、减少候选的作用，保持既有画风。 |
 | `v0.35-attention-focused-explanation` | 精简3.3为沿图讲解，调整两节标题，补入V4.1报告Figure 1(b)；详细推导及原引用保留在补充阅读。 |
 | `v0.36-hybrid-attention` | 合并 CSA/HCA 的背景、做法和收益，明确混合发生在不同层之间，修正相邻 CSA2 动机表述并同步技能。 |
+| `v0.37-attention-cost-accounting` | 补齐各动作的量化收益及4096-token例子，区分理论局部对照、实际版本全局缓存与端到端性能。 |
 
 ## 查看历史正文
 
