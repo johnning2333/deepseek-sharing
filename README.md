@@ -10,7 +10,7 @@
 
 正文配图保存在 `outputs/article-assets/`，使用相对路径引用。
 
-当前版本为 `v0.29-consistent-lists`：3.2.2 至文末统一并列要点列表，机制、公式和例子归入对应要点。
+当前版本为 `v0.30-attention-narrative`：3.3 先逐项定义并解释 MLA、DSA、CSA/HCA、CSA2 的动机和机制，再汇总对比。
 
 ## 讨论与资料
 
