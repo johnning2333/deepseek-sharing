@@ -1,0 +1,15 @@
+{
+  "original_path": "/Users/zhangn16/Documents/Codex/2026-09-10/deepseekv4-1-flash-v/outputs/kv-cache-comparison.html",
+  "original_standalone_path": "/Users/zhangn16/Documents/Codex/2026-09-10/deepseekv4-1-flash-v/outputs/kv-cache-comparison-browser.html",
+  "source_task_id": "01a08a6e-7d79-7c60-9c02-7e4b1b2515d3",
+  "fragment_sha256": "ee6a0b8024f52725112120f61c590bd8ddacc575677112922f0247f7cf88fbbe",
+  "adaptation": "Extracted original standalone iframe document; original visualization fragment retained verbatim. Added Feishu iframe metadata, Chinese document language and auto-height layout overrides.",
+  "embed_path": "@outputs/kv-cache-comparison.html",
+  "embed_path_base": "repository root",
+  "external_dependencies": [
+    "https://unpkg.com/@floating-ui/core@1.7.3/dist/floating-ui.core.umd.min.js",
+    "https://unpkg.com/@floating-ui/dom@1.7.4/dist/floating-ui.dom.umd.min.js",
+    "https://unpkg.com/lucide@1.17.0/dist/umd/lucide.js"
+  ],
+  "scope": "Decode cache snapshot with 4096 tokens and normalized 40-layer models; not a Prefill animation or measured hardware performance."
+}

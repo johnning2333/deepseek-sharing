@@ -382,6 +382,14 @@ V4.1 Flash 的[发布配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Fl
 
 *对照的是训练模块、服务模块与主干路径的组合；依据[V3 §2.2](https://arxiv.org/html/2412.19437v2#S2.SS2)、[V4 §2.1](https://arxiv.org/html/2606.19348v1#S2.SS1)及[V4.1 §2.2–2.4.3](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)。*
 
+**交互对照：把 V4.1 Flash、V4 Flash 与普通 Transformer 的缓存放在一起看。** 下方演示先展示全部 KV 分配，再通过“播放”或“下一层”逐层点亮读取与写入位置。可以重点观察 V4.1 的 encoder 与 decoder 如何使用共享的全局缓存，以及每层独立保留的 SWA 缓存。
+
+*演示采用 4096-token 历史上下文、统一 40 层的教学口径；V4 Flash 实际为 43 层。动画展示 Decode 时的缓存访问，可配合前文理解 CED 与 CSA2 的分工；Prefill 的计算裁剪与局部窗口回放见上文。图中存储与读写量为示意估算。*
+
+[单独打开三种架构的 KV Cache 对比演示](kv-cache-comparison.html)
+
+<html5-block path="@outputs/kv-cache-comparison.html"></html5-block>
+
 ### 3.5 算法与系统的协同落地
 
 **算法省下的运算和存储，还要转化成硬件实际少做的工作。** 这一节看两类配套：单卡减少中间结果搬运，多卡减少通信等待，并管理新架构带来的共享状态。
