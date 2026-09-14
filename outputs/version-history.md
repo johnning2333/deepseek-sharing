@@ -40,6 +40,7 @@
 | `v0.32-attention-overview-image` | 生成并插入 Attention 演进总览图，覆盖 MLA、DSA、CSA/HCA、CSA2；图注区分示意层序与实际配置。 |
 | `v0.33-attention-image-style` | 优化 Attention 演进图配色与画风，统一字体、线条和留白，保留原有技术内容与结构。 |
 | `v0.34-attention-problem-clarity` | 修正 Attention 图第03阶段的问题及做法说明，区分 DSA 少读与 CSA/HCA 少存、减少候选的作用，保持既有画风。 |
+| `v0.35-attention-focused-explanation` | 精简3.3为沿图讲解，调整两节标题，补入V4.1报告Figure 1(b)；详细推导及原引用保留在补充阅读。 |
 
 ## 查看历史正文
 

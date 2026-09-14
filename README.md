@@ -10,7 +10,7 @@
 
 正文配图保存在 `outputs/article-assets/`，使用相对路径引用。
 
-当前版本为 `v0.34-attention-problem-clarity`：图中明确 DSA 保留的全历史缓存与索引扫描开销，以及 CSA/HCA 缩小缓存和候选规模的作用。
+当前版本为 `v0.35-attention-focused-explanation`：3.3 分别突出 KV 读取计算与存储效率，沿图按背景、做法、收益讲解，并加入官方缓存占用演进图。
 
 ## 讨论与资料
 
