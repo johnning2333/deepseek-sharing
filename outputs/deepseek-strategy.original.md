@@ -188,6 +188,10 @@ V4.1 Flash 的[发布配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Fl
 
 下面以“模型已读入一段 4096 token 的资料，现在生成下一个 token”为统一例子。各位置保存的是模型向量，不是文字摘要；我们分别追踪保存什么、读取什么、怎样形成输出。讲解方式参考[这篇 GitHub Attention 演进解读](https://github.com/ForceInjection/AI-fundamentals/blob/main/09_inference_system/vllm/module_analysis/deepseek_attention_evolution_mla_to_csa_hca.md)，具体机制与配置以各代原论文为准。
 
+![DeepSeek Attention 演进：MLA 缩小每条记录，DSA 减少每次读取，CSA/HCA 合并历史，CSA2 减少跨层重复。](article-assets/06-attention-evolution.png)
+
+*Attention 演进示意：每代要解决的问题与主要做法。CSA2 的三层排列用于说明模式，非实际层序；候选池筛选用于 decoder 后续索引层，压缩率为 1 的主 KV 也可跨层共享。机制来源见下文各代论文。*
+
 #### 3.3.1 MLA 与 DSA：先压缩每条记录，再减少读取
 
 - **MLA（Multi-head Latent Attention，多头潜在注意力）把多头 KV 压成一份较小的表示。** 标准多头注意力 MHA 为不同头分别保存 K、V，头数和历史长度都会放大缓存。DeepSeek 在 V2 引入 MLA，并在 V3/R1 中沿用：先把隐藏状态下投影成较小的潜在向量，让不同头的内容 K、V 都从它得到，位置编码部分另外处理。缓存因此可以保存紧凑表示，推理时再通过矩阵吸收等变换，避免反复展开全部历史 KV。[V2 §2.1](https://arxiv.org/html/2405.04434v5)
