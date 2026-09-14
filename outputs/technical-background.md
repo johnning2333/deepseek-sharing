@@ -105,4 +105,3 @@ V4.1 面对图像、文本可能偏好不同专家的情况，又分别维护两
 **查表的成本仍需要系统配合。** V4.1 增加了 196B Engram 参数，利用地址可提前确定的特点，从主机内存预取数据并与计算重叠；这部分仍有随机访问、传输和融合开销。Engram 保存的是训练得到的参数，对话过程中的临时状态仍由上下文与 KV Cache 承担。[V4.1 报告 §2.4.2](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)、[Engram 官方实现](https://github.com/deepseek-ai/Engram)
 
 **V4.1 的取舍，是保留查表主干，简化不划算的附加计算。** 原始 Engram 包含短因果卷积，V4.1 报告说明移除了这一步，因为收益不足以抵偿推理实现的复杂度。其两个 Engram 模块分别放在第 2、15 个块中，覆盖 2、3、4 阶 N-gram，每阶 8 个哈希头。地址只依赖已知 token，所以能提前发起读取；实际代价则取决于表项是否及时到达、投影和门控需要多久。[V4.1 报告 §2.4.2](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
-

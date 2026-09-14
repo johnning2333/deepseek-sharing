@@ -139,13 +139,13 @@
 
 *配置依据：[V3 §4.2](https://arxiv.org/html/2412.19437v2#S4.SS2)、[V4 §2.1、§4.2.1](https://arxiv.org/html/2606.19348v1)。V4 Flash 0731 沿用该架构；V4.1 Flash 依据[报告 §4.2.1](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)、[发布配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/config.json)及[Gate/MoE 参考实现](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/inference/model.py)。表中 V4.1 参数按报告的主干、Engram 分项口径列示。*
 
-**第一条主线，是 MoE 逐渐覆盖整个主干，浅层的特殊处理也在减少。** V3 前几层保留 Dense，V4 Flash 将它们换成 Hash MoE，先把稀疏计算扩展到所有层；到 V4.1 Flash，公开实现中的浅层也使用学习路由。沿着这三代看，模型逐渐从“部分层采用 MoE”走向更统一的专家结构。浅层先用固定映射、再使用学习路由，是这条变化中值得关注的步骤。[V4 §2.1](https://arxiv.org/html/2606.19348v1#S2.SS1)、[V4.1 参考实现](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/inference/model.py)
+- **MoE 结构逐渐统一，浅层的特殊处理逐步减少。** V3 前几层保留 Dense，V4 Flash 将它们换成 Hash MoE，先把稀疏计算扩展到所有层；到 V4.1 Flash，公开实现中的浅层也使用学习路由。沿着这三代看，模型逐渐从“部分层采用 MoE”走向更统一的专家结构。浅层先用固定映射、再使用学习路由，是这条变化中值得关注的步骤。[V4 §2.1](https://arxiv.org/html/2606.19348v1#S2.SS1)、[V4.1 参考实现](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/inference/model.py)
 
-**第二条主线，是减少专家选择的硬限制，同时补强负载均衡和执行能力。** V3 为控制通信，将每个 token 的目标节点限制在最多 4 个；V4 Flash 放开这一上限，并重新设计专家并行，让计算与通信更充分地重叠。V4.1 Flash 又把负载修正细化到图像、文本各自的专家使用情况，避免总负载均衡掩盖某一模态的热点。这里体现出的工作方向是：给路由更多选择空间，再通过更细的均衡与系统调度承担执行成本。节点上限有明确的通信动机；浅层 Dense、Hash 路由的变化，则不宜全部归因于负载均衡。[V3 §4.2](https://arxiv.org/html/2412.19437v2#S4.SS2)、[V4.1 §2.1.1](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
+- **放宽专家选择限制，用负载均衡和系统优化承接执行成本。** V3 为控制通信，将每个 token 的目标节点限制在最多 4 个；V4 Flash 放开这一上限，并重新设计专家并行，让计算与通信更充分地重叠。V4.1 Flash 又把负载修正细化到图像、文本各自的专家使用情况，避免总负载均衡掩盖某一模态的热点。这里体现出的工作方向是：给路由更多选择空间，再通过更细的均衡与系统调度承担执行成本。节点上限有明确的通信动机；浅层 Dense、Hash 路由的变化，则不宜全部归因于负载均衡。[V3 §4.2](https://arxiv.org/html/2412.19437v2#S4.SS2)、[V4.1 §2.1.1](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
 
-**第三条主线，是把“模型能容纳多少知识”和“每次要做多少计算”进一步分开。** V4 Flash 先缩小主干和激活规模，降低每步计算；V4.1 Flash 则在保持每步选中专家数不变的情况下，扩大专家池，并增加 Engram 记忆。重点从缩小一次计算，推进到用有限计算调用更大的容量。专家本身也在变宽，因此这里追求的是容量与计算之间更好的比例，并不意味着每次迭代的单步计算量都下降。
+- **扩大模型容量，同时控制每次调用的计算量。** V4 Flash 先缩小主干和激活规模，降低每步计算；V4.1 Flash 则在保持每步选中专家数不变的情况下，扩大专家池，并增加 Engram 记忆。重点从缩小一次计算，推进到用有限计算调用更大的容量。专家本身也在变宽，因此这里追求的是容量与计算之间更好的比例，并不意味着每次迭代的单步计算量都下降。
 
-**Engram 将这条思路从“按需算”推进到“按需读”。** MoE 选中专家后仍要执行 FFN，Engram 则根据近期 token 组合查出训练得到的向量，再由当前隐藏状态决定吸收多少信息。地址可以提前确定，读取便能与主干计算重叠，让一部分常见局部模式通过查表提供。V4.1 Flash 增加这块容量时，还移除了收益不足以抵偿实现成本的短卷积。它的取舍与前面的路由优化一致：保留有价值的能力，把反复发生的计算和数据搬运尽量压低。[Engram 论文 §2](https://arxiv.org/html/2601.07372v1)、[V4.1 §2.4.2](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
+  **Engram 将这条思路从“按需算”推进到“按需读”。** MoE 选中专家后仍要执行 FFN，Engram 则根据近期 token 组合查出训练得到的向量，再由当前隐藏状态决定吸收多少信息。地址可以提前确定，读取便能与主干计算重叠，让一部分常见局部模式通过查表提供。V4.1 Flash 增加这块容量时，还移除了收益不足以抵偿实现成本的短卷积。它的取舍与前面的路由优化一致：保留有价值的能力，把反复发生的计算和数据搬运尽量压低。[Engram 论文 §2](https://arxiv.org/html/2601.07372v1)、[V4.1 §2.4.2](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
 
 路由评分、稳定措施和 Engram 查表流程的细节见[技术背景补充](technical-background.md)。
 
