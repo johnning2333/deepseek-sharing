@@ -10,7 +10,7 @@
 
 正文配图保存在 `outputs/article-assets/`，使用相对路径引用。
 
-当前版本为 `v0.40-remove-text-screenshots`：删除四张论文原文段落截图及图注，仅保留真正的论文配图。
+当前版本为 `v0.41-attention-version-boundaries`：3.3.1 明确历史方案与V4/V4.1的MQA核心计算，区分DSA策略延续与NSA命名。
 
 ## 讨论与资料
 

@@ -198,6 +198,10 @@ V4.1 Flash 的[发布配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Fl
 
 #### 3.3.1 MLA 与 DSA：提高 KV 读取与注意力计算效率
 
+**本节回顾 V2—V3.2 的历史方案；V4 Flash 与 V4.1 Flash 已采用新的注意力架构。** V4 的 CSA/HCA、V4.1 的 CSA2 使用 MQA（Multi-Query Attention，多查询注意力）式的核心计算：多个 Query 头共享同一组 KV，且记录同时承担 Key 和 Value。旧版 MLA 的 KV 上投影与矩阵吸收路径不再原样沿用，但 DSA 的 Top-K 筛选策略仍延续到 CSA/CSA2。MQA 描述头之间如何共用 KV，稀疏选择描述读取哪些位置，两者可以同时存在。[V4 §2.3](https://arxiv.org/html/2606.19348v1)、[V4.1 配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/config.json)
+
+*名称说明：这里是 DSA（DeepSeek Sparse Attention）；[NSA（Native Sparse Attention）](https://arxiv.org/abs/2502.11089)是另一项工作，不能混称。V3.2 本身已采用 MLA 的 MQA 执行模式，因此 MQA 与 MLA 也并非完全互斥的分类。[V3.2 §2.1](https://arxiv.org/html/2512.02556v1)*
+
 - **MLA：压缩每条 KV，减少生成时的数据搬运。** MLA（Multi-head Latent Attention，多头潜在注意力）从 V2 开始使用，延续到 V3/R1/V3.2。
 
   ![V2 报告 Figure 3，第 7 页](article-assets/11-mla.png)

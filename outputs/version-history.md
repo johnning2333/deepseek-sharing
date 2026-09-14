@@ -46,6 +46,7 @@
 | `v0.38-section-level-accounting` | 将读取/计算与存储收益分别集中在对应小节末，各保留一张统一计算表，技术要点恢复简短收益说明。 |
 | `v0.39-original-figures` | 补入18张原始机制图或原文截图，覆盖MoE主干、FP4、MLA、DSA、CSA/HCA、CSA2、缓存、CED、MTP/DFlash/DSpark、mHC及专家并行；保留已有Engram图。 |
 | `v0.40-remove-text-screenshots` | 删除FP4 QAT、FP4 KV、SWA恢复、Single-Pass的原文段落截图及素材引用；保留论文图，同步配图规则。 |
+| `v0.41-attention-version-boundaries` | 标明3.3.1的历史范围、V4/V4.1共享KV的MQA方式与DSA筛选延续；区分NSA/DSA，保留用户V3.2说明。 |
 
 ## 查看历史正文
 
