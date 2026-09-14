@@ -70,15 +70,15 @@
 
 | 模型 | 论文完整名称 | 论文日期 |
 | --- | --- | --- |
-| DeepSeek LLM | DeepSeek LLM: Scaling Open-Source Language Models with Longtermism | 2024/1/5 |
-| DeepSeekMoE | DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models | 2024/1/11 |
-| DeepSeek-V2 | DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model | 2024/5/7 |
-| DeepSeek-V3 | DeepSeek-V3 Technical Report | 2024/12/27 |
-| DeepSeek-R1／R1-Zero | DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning | 2025/1/22 |
-| DeepSeek-V3.2-Exp | DeepSeek-V3.2-Exp: Boosting Long-Context Efficiency with DeepSeek Sparse Attention | 2025-09-29* |
-| DeepSeek-V3.2／Speciale | DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models | 2025/12/2 |
-| DeepSeek-V4 | DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence | 2026/4/26 |
-| DeepSeek-V4.1-Flash | DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression | 2026-09-10* |
+| DeepSeek LLM | [DeepSeek LLM: Scaling Open-Source Language Models with Longtermism](https://arxiv.org/abs/2401.02954) | 2024/1/5 |
+| DeepSeekMoE | [DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models](https://arxiv.org/abs/2401.06066) | 2024/1/11 |
+| DeepSeek-V2 | [DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model](https://arxiv.org/abs/2405.04434) | 2024/5/7 |
+| DeepSeek-V3 | [DeepSeek-V3 Technical Report](https://arxiv.org/abs/2412.19437) | 2024/12/27 |
+| DeepSeek-R1／R1-Zero | [DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning](https://arxiv.org/abs/2501.12948) | 2025/1/22 |
+| DeepSeek-V3.2-Exp | [DeepSeek-V3.2-Exp: Boosting Long-Context Efficiency with DeepSeek Sparse Attention](https://github.com/deepseek-ai/DeepSeek-V3.2-Exp/blob/main/DeepSeek_V3_2.pdf) | 2025-09-29* |
+| DeepSeek-V3.2／Speciale | [DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models](https://arxiv.org/abs/2512.02556) | 2025/12/2 |
+| DeepSeek-V4 | [DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence](https://arxiv.org/abs/2606.19348) | 2026/4/26 |
+| DeepSeek-V4.1-Flash | [DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf) | 2026-09-10* |
 
 我们可以从这一连串的工作List里面看到，从始至终，DeepSeek在大模型领域一直非常强调Efficient，直接在标题里面出现的次数都非常多。即使标题里面没有出现的代表作，正文里其实也花了很多的篇幅介绍架构效率和推理效率优化。
 
