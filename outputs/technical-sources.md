@@ -56,3 +56,11 @@
 - V4 §2.1 与 §4.2.1：Flash 43 层、4096 隐藏宽度、前 3 层 Hash MoE、专家数量及中间宽度沿用、Top-6；评分变为 sqrt(softplus)，取消目标节点限制。R1 对照限定完整尺寸主干，未混用蒸馏模型。
 - V4 §4.2.3：Anticipatory Routing 与 SwiGLU clamping；明确前者为 loss spike 后临时启用的训练措施，后者用于 Flash 和 Pro 训练。未声称这些带来实测推理加速。
 - 旧原理移至 technical-background.md；正文继续保留 FP4、CSA/HCA、CSA2、CED、DSpark、mHC 等 Flash 主线的机制详解。
+
+## v0.25 V4.1 Flash 版本补齐
+
+- 核对官方 config.json 和 inference/model.py：40/5120、384+1 专家、Top-6、2304 中间宽度、sqrtsoftplus、阈值 10；Gate 对全部专家打分取 Top-K，各主干块使用学习路由。公开参考实现不证明生产系统的节点放置，表格保留该边界。
+- 报告 §4.2.1、配置 kv_source_layer_ids=[2,8,14,20]：encoder 压缩率 2，三组 Full+5Reuse；decoder 压缩率 1，一组 Full+3Reuse、四组 Reindex+3Reuse。局部 SWA 按层独立。
+- 量化表区分路由专家 FP4、主 KV FP4、局部 SWA FP8、Engram FP8；不把公开参考代码当作完整生产量化内存布局。
+- V4.1 §3.1.1–3.1.2 补充多模态负载与 CSA2 跨流水阶段共享状态管理。
+- CED token-layer 例子明确采用同为40层的假设基线；DSpark 60%–85% 保留 V4 Flash 实测范围。

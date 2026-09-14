@@ -10,7 +10,7 @@
 
 正文配图保存在 `outputs/article-assets/`，使用相对路径引用。
 
-当前版本为 `v0.24-flash-focus`：围绕 Flash 相对 V3/R1 的增量分配篇幅，补齐 MoE 变更，旧原理移入技术背景补充。
+当前版本为 `v0.25-v41-comparison`：3.2 之后补齐 V4.1 Flash 的配置、精度、缓存布局、推理路径及系统增量，与 V4 Flash 明确对照。
 
 ## 讨论与资料
 

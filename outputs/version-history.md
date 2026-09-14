@@ -30,6 +30,7 @@
 | `v0.22-agent-efficiency-focus` | 精简 V4 前后优化重心变化的概括，补明 Agent 需求动因，并消除后续段落的重复解释。 |
 | `v0.23-technical-depth` | 保留用户确认的 3.1；深化 3.2—3.5，补充 MoE/Engram、低精度、Attention/KV、CED/DSpark、mHC/多卡执行的机制与演进，更新来源记录及写作技能。 |
 | `v0.24-flash-focus` | 3.2.1 改为 V3/R1 与 V4 Flash 配置和机制对比，补齐路由、Hash MoE、稳定性变化；压缩旧 FP8/MLA/DSA/MTP 与路由背景，另存补充阅读，保留 Flash 新机制详解。 |
+| `v0.25-v41-comparison` | 补齐 V4.1 Flash 的 MoE 对照列、量化对照、真实 CSA2 布局、输入输出路径和分布式系统变化；区分版本实测与示意基线。 |
 
 ## 查看历史正文
 
