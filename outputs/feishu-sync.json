@@ -2,21 +2,25 @@
   "source_url": "https://xiaopeng.feishu.cn/wiki/LT44wCg3GiEVVUk8QT3c7g4fnwd",
   "document_id": "TKBSdn2cuoVRFzx7xkdcDEh9nYd",
   "title": "DeepSeek Flash系列 - 读懂DeepSeek的战略性放弃",
-  "revision_id": 1577,
-  "synced_at": "2026-09-14T09:55:00.679380+00:00",
-  "markdown_sha256": "0d325641bce61548079fb7c719b1e48bfd32ff9695b878afea17eae333fa5097",
+  "revision_id": 1588,
+  "synced_at": "2026-09-14T11:46:43.380656+00:00",
+  "markdown_sha256": "2a63c2b835b22aa5f8727cdb954a1fb0d91a9062b44bc478ad1acf30a4779da5",
   "verification": {
-    "full_text": "matched after whitespace normalization and attachment-label adaptation",
-    "external_links": 105,
-    "native_tables": 10,
-    "verified_cells": 198,
-    "images": 21,
-    "attachments": 2,
-    "html5_blocks": 1,
-    "html_content": "exact match",
+    "full_text": "matched after whitespace normalization and export adaptations",
+    "all_links": "matched",
+    "native_tables": 9,
+    "images": 19,
+    "attachments": 0,
+    "html5_blocks": 2,
+    "html_content": "both exact match",
+    "uploads_this_sync": 0,
+    "preserved_remote_column_width": 420,
     "visual_layout": "not inspected in Feishu UI",
     "html_runtime": "not tested in Feishu UI"
   },
   "transport": "native XML converted from Markdown; list detail blocks flattened to prevent Markdown importer content loss",
-  "html_block_id": "doxcnW5xlvBxks4EUtY2RcgL3Vh"
+  "html_block_ids": [
+    "doxcnS8Ap9FfD7cijDTINzUNPeg",
+    "doxcn1gZkbbIOyS5Om1jkZw1TOd"
+  ]
 }

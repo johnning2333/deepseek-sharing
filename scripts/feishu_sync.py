@@ -142,6 +142,7 @@ def inventory():
     md = SOURCE.read_text()
     paths = re.findall(r'!\[[^\]]*\]\((article-assets/[^)]+)\)', md)
     paths += ['speculative-drafters-comparison.html']
+    paths += re.findall(r'<html5-block[^>]+path="@outputs/([^"]+)"', md)
     files = {'markdown': digest(SOURCE.read_bytes())}
     for p in dict.fromkeys(paths):
         f = ROOT/'outputs'/p
@@ -168,10 +169,21 @@ def prepare(state):
     anchor = '#### 3.4.2 CED：减少输入阶段的计算'
     if md.count(anchor) != 1: raise ValueError('HTML insertion anchor changed')
     md = md.replace(anchor, '<html5-block path="@work/feishu-sync-cache/widget.html"></html5-block>\n\n'+anchor)
+    md = md.replace('[单独打开三种架构的 KV Cache 对比演示](kv-cache-comparison.html)', '三种架构的 KV Cache 对比演示见下方。')
     md = re.sub(r'(\*\*\d{4}-\d{2}-\d{2}\*\*)\*',r'\1\\*',md)
     js = 'import{marked}from '+json.dumps(str(MARKED))+';let s="";for await(const c of process.stdin)s+=c;process.stdout.write(marked.parse(s));'
     r = subprocess.run([str(NODE),'--input-type=module','-e',js],input=md,text=True,capture_output=True,check=True)
-    return flatten(r.stdout)
+    root=parse(flatten(r.stdout))
+    for table in root.findall('.//table'):
+        key='|'.join(text(c) for c in table.find('.//tr'))
+        widths=state.get('table_widths',{}).get(key)
+        if widths and len(widths)==len(table.find('.//tr')):
+            group=table.find('colgroup')
+            if group is not None:table.remove(group)
+            group=ET.Element('colgroup')
+            for width in widths:ET.SubElement(group,'col',{'width':str(width)})
+            table.insert(0,group)
+    return ''.join(ET.tostring(n,encoding='unicode') for n in root)
 
 def signature(xml):
     root = parse(xml)
@@ -205,7 +217,7 @@ def sync(apply=False):
     if state.get('pending'):raise ValueError('Previous write is pending verification; fetch/reconcile before retrying. No automatic replay.')
     if current==state.get('inputs'):
         print(json.dumps({'status':'unchanged','cli_calls':0,'uploads':0}));return
-    changed=[p for p,h in current.items() if p!='markdown' and p!='speculative-drafters-comparison.html' and state.get('media',{}).get(p,{}).get('sha256')!=h]
+    changed=[p for p,h in current.items() if p!='markdown' and not p.endswith('.html') and state.get('media',{}).get(p,{}).get('sha256')!=h]
     if not apply:
         print(json.dumps({'status':'plan','changed_inputs':[p for p,h in current.items() if state.get('inputs',{}).get(p)!=h], 'uploads':changed,'next':'--apply only for an authorized sync'},ensure_ascii=False));return
     live=cli('docs','+fetch','--doc',state['document_id'],'--detail','full')['document']
@@ -236,7 +248,7 @@ def sync(apply=False):
             raise ValueError('Remote body changed during uploads; refusing overwrite')
         live=updated
     desired=signature(xml)
-    edits=None if changed or current.get('speculative-drafters-comparison.html')!=state.get('inputs',{}).get('speculative-drafters-comparison.html') else patch_plan(state['xml'],xml,live['content'])
+    edits=None if changed or any(p.endswith('.html') and h!=state.get('inputs',{}).get(p) for p,h in current.items()) else patch_plan(state['xml'],xml,live['content'])
     if inventory()!=current:raise ValueError('Local inputs changed during preparation; rerun the plan')
     state['pending']={'operation':'write','desired':desired,'inputs':current};save(state_path,state)
     if edits:
@@ -253,9 +265,13 @@ def sync(apply=False):
     if any(not (n.get('src') or n.get('token')) for n in parse(final['content']).findall('.//img')):raise ValueError('Unbound image')
     if signature(final['content'])!=desired:raise ValueError('Readback mismatch; stop, do not retry overwrite. before.json retained.')
     refs=final.get('reference_map',{}).get('html5-block',{})
-    for item in refs.values():
+    html_nodes=parse(xml).findall('.//html5-block')
+    if len(refs)!=len(html_nodes):raise ValueError('HTML count mismatch')
+    actual_nodes=parse(final['content']).findall('.//html5-block')
+    for node,expected in zip(actual_nodes,html_nodes):
+        item=refs[node.get('data-ref')]
         h=(ROOT/item['path'].lstrip('@')).read_text() if 'path'in item else item['data']
-        if h!=(CACHE/'widget.html').read_text():raise ValueError('HTML readback mismatch')
+        if h!=(ROOT/expected.get('path').lstrip('@')).read_text():raise ValueError('HTML readback mismatch')
     # Refresh tokens because Feishu may copy resources during overwrite.
     actual=parse(final['content'])
     paths=list(dict.fromkeys(re.findall(r'!\[[^\]]*\]\((article-assets/[^)]+)\)',SOURCE.read_text())))
