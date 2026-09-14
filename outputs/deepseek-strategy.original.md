@@ -404,7 +404,11 @@ V4.1 Flash 的发布配置 [18]确认路由专家仍使用 FP4；报告 §2.4.2�
 
 **大模型时代，想清楚不做什么，比做什么更重要。** 无论是去年围绕 OpenAI 和 Anthropic 反复被提起的战略聚焦，还是今年 DeepSeek Flash 系列的成功，都在说明：明确放弃哪些机会，才能把有限的资源集中到最值得投入的方向上。
 
-**超低价格，靠的是一系列方向一致的技术改进。** 稀疏计算和低精度压低单次调用的资源需求，缓存压缩减少长上下文负担，草稿生成与系统协同提高服务效率。V4.1 再通过缓存共享和输入加速继续降本。这些工作共同构成了低价的技术基础，也让战略选择有了执行上的支撑。 [11] [12] [14]
+**超低价格，靠的是一系列方向一致的技术改进。** 稀疏计算、低精度、缓存压缩和生成调度共同压低服务成本，V4.1 再通过缓存共享和输入加速继续降本。这些工作让战略选择有了执行上的支撑。 [11] [12] [14]
+
+**低价也可以有高毛利，关键是成本能降到多低。** 据公开报道，DeepSeek API 业务毛利率达到 **82.9%**；Anthropic 报道中的毛利率也超过 **80%**。两者披露的数值都处于八成以上的高毛利区间，DeepSeek 的 API 毛利水平也被行业研究评价为国内领先。效率优势让它有空间把价格降下来，同时保留可观的毛利。 [28] [29] [30]
+
+*口径说明：82.9% 对应 DeepSeek 2026 年前七个月的 API 业务，非 Flash 单模型；Anthropic 的数字未扣渠道分成和模型训练成本。两者不能直接作同口径排名，毛利也不等于公司净利润。*
 
 **性价比竞争，争的是未来的默认选择。** 当足够强的模型变得足够便宜，更多应用才有机会从演示走向规模化使用。0731 把这条战线推到了台前，后续的 Flash 模型则继续争夺这个位置。谁能持续降低使用门槛，谁就更有机会成为开发者和应用的默认选择。
 
@@ -469,3 +473,9 @@ V4.1 Flash 的发布配置 [18]确认路由专家仍使用 FP4；报告 §2.4.2�
 - **[26]** [DeepGEMM 官方仓库](https://github.com/deepseek-ai/DeepGEMM)。
 
 - **[27]** [DeepEP 官方仓库](https://github.com/deepseek-ai/DeepEP)。
+
+- **[28]** [InfoQ：DeepSeek 凭什么值 5000 亿？外媒曝其 API 毛利率高达 82.9%](https://finance.sina.com.cn/roll/2026-08-31/doc-iniqetnr7852345.shtml)。2026-08-31，援引 The Information 对 DeepSeek 2026 年前七个月经营数据的报道。
+
+- **[29]** [Reuters：Anthropic tells investors it will be profitable for second straight quarter, FT reports](https://wsau.com/2026/09/13/anthropic-tells-investors-it-will-be-profitable-for-second-straight-quarter-ft-reports/)。2026-09-13，转述 Financial Times；超过 80% 的毛利率未扣渠道分成和模型训练成本。
+
+- **[30]** [爱分析：2026 中国 AI 厂商 Token 收入榜单](https://www.ifenxi.com/research/content/6931)。2026-09-09，§2.4 讨论 DeepSeek 的 API 毛利与国内竞争位置；属于行业研究评价。
