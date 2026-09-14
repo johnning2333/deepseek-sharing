@@ -10,7 +10,7 @@
 
 正文配图保存在 `outputs/article-assets/`，使用相对路径引用。
 
-当前版本为 `v0.33-attention-image-style`：Attention 演进图统一为低饱和青绿配色、细线条与简洁排版，内容保持一致。
+当前版本为 `v0.34-attention-problem-clarity`：图中明确 DSA 保留的全历史缓存与索引扫描开销，以及 CSA/HCA 缩小缓存和候选规模的作用。
 
 ## 讨论与资料
 

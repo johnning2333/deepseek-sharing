@@ -39,6 +39,7 @@
 | `v0.31-attention-mechanisms` | 3.3 补齐从输入、缓存、打分到输出的机制说明，使用4096-token示例贯穿各代；保持Flash主线及末尾比较，核对原论文边界。 |
 | `v0.32-attention-overview-image` | 生成并插入 Attention 演进总览图，覆盖 MLA、DSA、CSA/HCA、CSA2；图注区分示意层序与实际配置。 |
 | `v0.33-attention-image-style` | 优化 Attention 演进图配色与画风，统一字体、线条和留白，保留原有技术内容与结构。 |
+| `v0.34-attention-problem-clarity` | 修正 Attention 图第03阶段的问题及做法说明，区分 DSA 少读与 CSA/HCA 少存、减少候选的作用，保持既有画风。 |
 
 ## 查看历史正文
 
