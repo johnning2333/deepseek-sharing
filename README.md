@@ -10,7 +10,7 @@
 
 正文配图保存在 `outputs/article-assets/`，使用相对路径引用。
 
-当前版本为 `v0.43-later-chapters-review`：按前文定稿风格全面修订3.4至文末，理顺机制演进、图表和收益比较，并整合写作技能。
+当前版本为 `v0.44-drafter-html`：恢复此前会话中的 MTP/DFlash/DSpark 对比 HTML，并在 3.4.1 末尾添加入口，保留用户删除的收益段。
 
 ## 讨论与资料
 

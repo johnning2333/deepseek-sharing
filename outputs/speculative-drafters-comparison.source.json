@@ -1,0 +1,11 @@
+{
+  "source_url": "https://chatgpt.com/share/6aa7b7f1-5b00-83ec-900d-05c523ecc42c",
+  "original_path": "/workspace/speculative-drafters-comparison.html",
+  "fragment_sha256": "efdbbd82281854c49cbe573bac967edaca5468bec73d7e8887ba3faac2282c8e",
+  "adaptation": "Standalone HTML wrapper with viewport and scroll override; original rendered fragment retained verbatim.",
+  "external_dependencies": [
+    "https://unpkg.com/@floating-ui/core@1.7.3/dist/floating-ui.core.umd.min.js",
+    "https://unpkg.com/@floating-ui/dom@1.7.4/dist/floating-ui.dom.umd.min.js",
+    "https://unpkg.com/lucide@1.17.0/dist/umd/lucide.js"
+  ]
+}

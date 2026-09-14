@@ -341,6 +341,10 @@ V4.1 Flash 的[发布配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Fl
 
   V4.1 Flash 使用 3 个草稿 Transformer 块，一次产生 5 个位置的基础预测。它取消骨干预训练中的 MTP，随后冻结骨干训练 DSpark，在后训练中继续适配；草稿目标的梯度不传回骨干。这让草稿模块跟随主模型更新，也可用于强化学习和蒸馏时的采样生成。[V4.1 §2.4.3](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
 
+- **并排看三种方案，区分重计算、Token 依赖与验证调度的改动。** [打开 MTP-1／DFlash／DSpark 对比演示](speculative-drafters-comparison.html)，沿着同一组候选 token，查看哪些计算串行执行、哪些并行完成，以及 DSpark 如何修正和裁剪草稿。
+
+  *恢复自[此前分享会话](https://chatgpt.com/share/6aa7b7f1-5b00-83ec-900d-05c523ecc42c)中的原 HTML。该图比较的是机制，MTP-1 连续调用的示意不代表 V3 原生配置了多个 MTP 深度。*
+
 #### 3.4.2 CED：减少输入阶段的计算
 
 - **CED：让 encoder 提供全局 KV，减少长输入经过 decoder 的计算。** CED（Causal Encoder-Decoder，因果编码器—解码器）是 V4.1 Flash 的输入加速结构。
@@ -357,7 +361,7 @@ V4.1 Flash 的[发布配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Fl
 
 - **局部窗口回放是 CED 的配套步骤，用少量重算补齐 decoder 状态。** 全局 KV 可以来自 encoder，但各 decoder 层的局部 SWA KV 仍依赖自己的隐藏状态。
 
-  **做法**：Prefill 额外让提示词末尾的短窗口经过 decoder，近似恢复局部状态，再开始生成。这与 3.3.3 的有界回放对应，后训练也会适配这种执行路径。[V4.1 §3.2.2](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
+  **做法**：Prefill 额外让提示词末尾的短窗口经过 decoder，近似恢复局部状态，再开始生成。后训练也会适配这种有界回放路径。[V4.1 §3.2.2](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
 
   **收益**：用固定长度的窗口计算，替代大部分完整输入的 decoder 计算；输入越短，回放在总耗时中的占比越高。
 
