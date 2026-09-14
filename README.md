@@ -6,10 +6,11 @@
 
 - [正文 Markdown](outputs/deepseek-strategy.original.md)
 - [版本记录与恢复方法](outputs/version-history.md)
+- [原文来源与导出信息](outputs/deepseek-strategy.source.yaml)
 
 正文配图保存在 `outputs/article-assets/`，使用相对路径引用。
 
-当前版本为 `v0.7-strategy-constraints`：第二章第一节已整理为资金与算力、客户心智与信任、组织带宽三个要点，尚未讨论的章节保持留空。
+当前版本为 `v0.8-metadata-sidecar`：来源元数据已移到独立文件，正文直接从标题开始显示，尚未讨论的章节保持留空。
 
 ## 讨论与资料
 

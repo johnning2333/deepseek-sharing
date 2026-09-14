@@ -1,13 +1,3 @@
----
-source_url: "https://xiaopeng.feishu.cn/wiki/LT44wCg3GiEVVUk8QT3c7g4fnwd"
-document_id: "TKBSdn2cuoVRFzx7xkdcDEh9nYd"
-document_revision: 1511
-exported_at: "2026-09-13T16:42:38+08:00"
-export_method: "lark-cli; user identity"
-export_note: "基于飞书版本 1511 及本地 0731 补充段落，按已确认大纲重组；迁入已有内容，补充必要衔接和已核实的技术表述，未写部分留空。"
-image_status: "4 张图片已保存到 article-assets，正文图片使用本地相对路径。"
----
-
 # DeepSeek V4 Flash - 读懂DeepSeek的战略性放弃
 
 > 🥷 **个人暴论：DeepSeek-V4-Flash-0731 是2026年对大模型竞争格局影响最大的模型**
