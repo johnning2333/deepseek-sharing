@@ -198,9 +198,7 @@ V4.1 Flash 的[发布配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Fl
 
 #### 3.3.1 MLA 与 DSA：提高 KV 读取与注意力计算效率
 
-**本节回顾 V2—V3.2 的历史方案；V4 Flash 与 V4.1 Flash 已采用新的注意力架构。** V4 的 CSA/HCA、V4.1 的 CSA2 使用 MQA（Multi-Query Attention，多查询注意力）式的核心计算：多个 Query 头共享同一组 KV，且记录同时承担 Key 和 Value。旧版 MLA 的 KV 上投影与矩阵吸收路径不再原样沿用，但 DSA 的 Top-K 筛选策略仍延续到 CSA/CSA2。MQA 描述头之间如何共用 KV，稀疏选择描述读取哪些位置，两者可以同时存在。[V4 §2.3](https://arxiv.org/html/2606.19348v1)、[V4.1 配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/config.json)
-
-*名称说明：这里是 DSA（DeepSeek Sparse Attention）；[NSA（Native Sparse Attention）](https://arxiv.org/abs/2502.11089)是另一项工作，不能混称。V3.2 本身已采用 MLA 的 MQA 执行模式，因此 MQA 与 MLA 也并非完全互斥的分类。[V3.2 §2.1](https://arxiv.org/html/2512.02556v1)*
+**本节回顾 V2—V3.2 的历史方案；V4 Flash 与 V4.1 Flash 已采用新的注意力架构。** V4 的 CSA/HCA、V4.1 的 CSA2 使用 MQA（Multi-Query Attention，多查询注意力）式的核心计算：多个 Query 头共享同一组 KV，且记录同时承担 Key 和 Value。旧版 MLA 的 KV 上投影与矩阵吸收路径不再沿用
 
 - **MLA：压缩每条 KV，减少生成时的数据搬运。** MLA（Multi-head Latent Attention，多头潜在注意力）从 V2 开始使用，延续到 V3/R1/V3.2。
 
@@ -304,45 +302,23 @@ V4.1 Flash 的[发布配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Fl
 
 - **收益来自少存、少搬，代价是短窗口重算和近似误差。** 多层 SWA 会间接依赖更早的输入，只回放最近窗口无法完全还原所有中间状态。V4.1 通过评估及 decoder 后训练适配这条路径；如果每轮新增内容很短，回放成本占比也会上升。因此这项优化需要同时看缓存占用、恢复耗时和任务质量。[V4.1 §3.2.2、§6](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
 
-### 3.4 输入与输出阶段的推理加速
+### 3.4 输出与输入阶段的推理加速
 
-**处理输入和生成输出，需要分别寻找加速空间。** Prefill 要消化一批已知 token，Decode 要不断产生新 token；前者可以改变输入的计算路径，后者可以减少大模型串行执行的轮数。
+**输出侧减少串行生成与无效验证，输入侧减少长提示的计算。** 先看 MTP、DFlash 到 DSpark 如何加快 Decode，再看 CED 如何减轻 Prefill；两条路径在 V4.1 Flash 中配合使用。
+
+![推理加速演进：输出侧从MTP、DFlash到DSpark，输入侧由CED减少长提示计算。](article-assets/26-inference-evolution.png)
+
+*推理加速思路示意：MTP、DFlash、DSpark 展示草稿生成与验证的改进；CED 优化输入处理，与 DSpark 配合使用。图中 decoder 仅回放窗口指 Prefill 阶段，新生成 token 仍经过完整主干。*
 
 | 阶段 | V3/R1 | V4 Flash | V4.1 Flash |
 | --- | --- | --- | --- |
-| 输入 Prefill | 输入经过完整 decoder-only 主干 | 仍经过完整主干，用 CSA/HCA 减轻注意力 | CED 主要计算 encoder，再补 decoder 局部窗口 |
 | 输出 Decode | 逐 token 经过完整主干，MTP 可辅助草稿 | 完整主干生成，生产服务使用 DSpark | 仍经过 40 层，配置专门的 DSpark 草稿模块 |
+| 输入 Prefill | 输入经过完整 decoder-only 主干 | 仍经过完整主干，用 CSA/HCA 减轻注意力 | CED 主要计算 encoder，再补 decoder 局部窗口 |
 | 草稿训练 | V3 将 MTP 与主干联合预训练 | 沿用 MTP；服务加速另用 DSpark | 预训练取消 MTP，冻结主干训练 DSpark，后训练继续适配 |
 
 *这里将主干计算路径与服务草稿模块分开；依据 V3、V4 报告及[V4.1 §2.2–2.4.3](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)。*
 
-#### 3.4.1 CED：减少输入阶段的计算
-
-- **普通 decoder-only 模型必须让输入经过每一层，才能备齐各层的 KV。** 即使只想让模型继续回答，长提示词也要先走完整条计算路径。KV 命中可以复用旧输入，但工具返回的新内容或未命中的前缀，仍需要计算。CED 从这条依赖入手：如果上半部分的全局 KV 能由下半部分直接生成，就能跳过大量输入处理。
-
-- **CED 改变了 decoder 全局 KV 的来源。** V4.1 将 40 层分成 20 层 causal encoder 和 20 层 decoder，decoder 的全局 KV 直接由 encoder 最终隐藏状态投影得到。于是，大部分已知输入完成 encoder 计算后，就能为后续生成提供所需的全局状态。[V4.1 报告 §2.2](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
-
-  ![V4.1 报告 Figure 3，第 7 页](article-assets/19-ced.png)
-
-  *来源：[V4.1 报告 Figure 3，第 7 页](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf#page=7)。左侧 causal encoder、右侧 decoder，展示 CED 与 CSA2、Engram 的组合。*
-
-  **CED 将全局 KV 的来源前移，decoder 自己的 Query 仍逐层计算。** 用 `H20` 表示 encoder 最后一层的输出，对 decoder 中需要生成新全局 KV 的层 `l`，有 `C_l = H20 × W_l^KV`，压缩权重也由 `H20` 投影得到；后续共享层再沿用对应缓存。各层仍可以有不同的投影权重，因此“来自同一隐藏状态”不意味着“所有层的 KV 完全相同”。
-
-  ```text
-  长输入 → 20 层 causal encoder → H20 → decoder 所需的全局 KV
-                                   └→ 提示词末尾窗口 → decoder 局部状态
-  新生成 token → 20 层 encoder → 20 层 decoder → 下一 token
-  ```
-
-  这里的 causal encoder 仍遵循从左到右的因果关系，每个位置只能访问当前及之前的信息。CED 与 CSA2 分别处理“缓存从哪里生成”和“哪些层共用缓存”，两者组合后，既减少输入计算，也减少重复存储。
-
-- **局部状态通过有限回放补齐。** decoder 的 SWA KV 仍由各层自己的隐藏状态生成，因此 Prefill 还会让提示词末尾一个窗口经过 decoder，恢复局部状态。结合上一节的近似回放，长输入可以省去大量 decoder 计算；新生成的 token 仍依次经过 encoder 和 decoder。[V4.1 报告 §3.2.2](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
-
-- **长输入省得多，可以从 token 经过的层数直观看出来。** 取一个仅用于估算的例子：输入 `N=32768`，局部窗口 `W=128`。同为 40 层、但不采用 CED 的示意基线要处理约 `40N=1310720` 个 token-layer；CED 的主干路径约为 `20N+20W=657920` 个 token-layer。这个例子比较 CED 与同深度基线，并非直接对比 43 层的 V4 Flash；计数忽略 KV 投影、注意力差异和系统开销，只用于说明为何输入越长，节省越接近一半；实际毫秒数仍需测量。
-
-  **处理输入占用的时间越多，减少这部分计算就越有价值。** 官方给出的激活规模是 Prefill 每 token 约 8B、Decode 约 16B。分析大量资料、读取长工具结果时，这种不对称设计有价值；实际总耗时还取决于输入输出比例、缓存命中和系统执行，不能由激活量直接推出端到端加速倍数。[V4.1 模型说明](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash)
-
-#### 3.4.2 从 MTP 到 DSpark：草稿生成与验证调度
+#### 3.4.1 从 MTP 到 DSpark：草稿生成与验证调度
 
 - **投机解码把候选生成与大模型验证分开。** 小模块先提出一段草稿，目标模型在一次前向中计算这些已知候选位置的分布，验证连续接受的前缀；遇到拒绝后校正当前位置并舍弃后缀。若能一次推进多个 token，就能减少逐步生成的串行轮数，收益同时受草稿耗时、验证耗时和推进长度影响。[DSpark §2](https://arxiv.org/html/2607.05147v1)
 
@@ -389,6 +365,32 @@ V4.1 Flash 的[发布配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Fl
   **判断是否加速，要比较“一轮推进多少”与“一轮花多久”。** 一个简化的吞吐关系是：`生成速度 ≈ 每轮有效推进的 token 数 ÷（草稿时间 + 验证时间 + 调度开销）`。裁掉难通过的尾部可以提高接受率，但也可能缩短推进长度；单看接受率，无法决定哪种设置更快。DSpark 的两项改动分别提高有效推进、减少无效验证，需要一起放进这个关系里看。
 
   **MTP 与 DSpark 的训练阶段需要按版本区分。** V4 预训练保留 MTP，服务中使用 DSpark；V4.1 骨干预训练取消 MTP，之后冻结骨干单独训练 DSpark，再在后训练中持续适配，DSpark 目标的梯度不传入骨干。服务加速也能用于 RL 和 OPD 的 rollout 生成。[V4 报告 §2.1](https://arxiv.org/html/2606.19348v1#S2.SS1)、[V4.1 报告 §2.4.3](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
+
+#### 3.4.2 CED：减少输入阶段的计算
+
+- **普通 decoder-only 模型必须让输入经过每一层，才能备齐各层的 KV。** 即使只想让模型继续回答，长提示词也要先走完整条计算路径。KV 命中可以复用旧输入，但工具返回的新内容或未命中的前缀，仍需要计算。CED 从这条依赖入手：如果上半部分的全局 KV 能由下半部分直接生成，就能跳过大量输入处理。
+
+- **CED 改变了 decoder 全局 KV 的来源。** V4.1 将 40 层分成 20 层 causal encoder 和 20 层 decoder，decoder 的全局 KV 直接由 encoder 最终隐藏状态投影得到。于是，大部分已知输入完成 encoder 计算后，就能为后续生成提供所需的全局状态。[V4.1 报告 §2.2](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
+
+  ![V4.1 报告 Figure 3，第 7 页](article-assets/19-ced.png)
+
+  *来源：[V4.1 报告 Figure 3，第 7 页](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf#page=7)。左侧 causal encoder、右侧 decoder，展示 CED 与 CSA2、Engram 的组合。*
+
+  **CED 将全局 KV 的来源前移，decoder 自己的 Query 仍逐层计算。** 用 `H20` 表示 encoder 最后一层的输出，对 decoder 中需要生成新全局 KV 的层 `l`，有 `C_l = H20 × W_l^KV`，压缩权重也由 `H20` 投影得到；后续共享层再沿用对应缓存。各层仍可以有不同的投影权重，因此“来自同一隐藏状态”不意味着“所有层的 KV 完全相同”。
+
+  ```text
+  长输入 → 20 层 causal encoder → H20 → decoder 所需的全局 KV
+                                   └→ 提示词末尾窗口 → decoder 局部状态
+  新生成 token → 20 层 encoder → 20 层 decoder → 下一 token
+  ```
+
+  这里的 causal encoder 仍遵循从左到右的因果关系，每个位置只能访问当前及之前的信息。CED 与 CSA2 分别处理“缓存从哪里生成”和“哪些层共用缓存”，两者组合后，既减少输入计算，也减少重复存储。
+
+- **局部状态通过有限回放补齐。** decoder 的 SWA KV 仍由各层自己的隐藏状态生成，因此 Prefill 还会让提示词末尾一个窗口经过 decoder，恢复局部状态。结合上一节的近似回放，长输入可以省去大量 decoder 计算；新生成的 token 仍依次经过 encoder 和 decoder。[V4.1 报告 §3.2.2](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
+
+- **长输入省得多，可以从 token 经过的层数直观看出来。** 取一个仅用于估算的例子：输入 `N=32768`，局部窗口 `W=128`。同为 40 层、但不采用 CED 的示意基线要处理约 `40N=1310720` 个 token-layer；CED 的主干路径约为 `20N+20W=657920` 个 token-layer。这个例子比较 CED 与同深度基线，并非直接对比 43 层的 V4 Flash；计数忽略 KV 投影、注意力差异和系统开销，只用于说明为何输入越长，节省越接近一半；实际毫秒数仍需测量。
+
+  **处理输入占用的时间越多，减少这部分计算就越有价值。** 官方给出的激活规模是 Prefill 每 token 约 8B、Decode 约 16B。分析大量资料、读取长工具结果时，这种不对称设计有价值；实际总耗时还取决于输入输出比例、缓存命中和系统执行，不能由激活量直接推出端到端加速倍数。[V4.1 模型说明](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash)
 
 ### 3.5 算法与系统的协同落地
 

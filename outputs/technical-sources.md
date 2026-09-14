@@ -13,8 +13,8 @@
 | 3.3.1 | [V2 报告](https://arxiv.org/html/2405.04434v5) §2.1；[V3.2 报告](https://arxiv.org/html/2512.02556v1) §2 | 潜在 KV、位置编码与矩阵吸收；2048 是选择数量，主缓存与索引状态仍存在 |
 | 3.3.2 | V4 §2.3、§4.2.1；V4.1 §2.3；[官方 Attention 实现](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/inference/model.py) | V4 Flash 的压缩率与 Top-K；Full/Reindex/Reuse 的职责；局部状态仍按层计算；候选池与最终选择区分 |
 | 3.3.3 | V4 §3.5；V4.1 §3.2.1–3.2.2、§6 | 持久化与短期缓存分工；encoder 回放复用已有全局 KV；状态恢复具有近似误差 |
-| 3.4.1 | V4.1 §2.2、§3.2.2 | 20+20 层、decoder 全局 KV 的来源、局部回放；新 token 仍经过两部分；8B/16B 是激活量 |
-| 3.4.2 | [DFlash](https://arxiv.org/html/2602.06036v1)；[DSpark](https://arxiv.org/html/2607.05147v1) §2–3、§5；V4 §2.1；V4.1 §2.4.3 | 并行草稿与顺序修正；连续前缀验证；调度对分布保持的条件；训练阶段按版本分开 |
+| 3.4.2 | V4.1 §2.2、§3.2.2 | 20+20 层、decoder 全局 KV 的来源、局部回放；新 token 仍经过两部分；8B/16B 是激活量 |
+| 3.4.1 | [DFlash](https://arxiv.org/html/2602.06036v1)；[DSpark](https://arxiv.org/html/2607.05147v1) §2–3、§5；V4 §2.1；V4.1 §2.4.3 | 并行草稿与顺序修正；连续前缀验证；调度对分布保持的条件；训练阶段按版本分开 |
 | 3.5.1 | [mHC](https://arxiv.org/html/2512.24880v1) §3–4；V4.1 §2.4.1；[DeepGEMM](https://github.com/deepseek-ai/DeepGEMM) | 表达与稳定性目标、宽残差的额外成本、Single-Pass 的系数错位与融合；不把 mHC 本身视作零成本加速 |
 | 3.5.2 | [负载均衡论文](https://arxiv.org/abs/2408.15664)；V3 §3.2；V4 §3.1；[DeepEP](https://github.com/deepseek-ai/DeepEP) | 训练流水线与推理服务分开；通信重叠取决于实际计算/通信关系；吞吐与延迟一起评估 |
 | 4.1 | V4.1 §3.2.1、§5.3.2 表 3、§6；DSpark §5.4 | 全局缓存约 1/4、持久缓存约 1/8 的不同口径；60%–85% 对应 V4 Flash、MTP-1 与匹配吞吐；Agents’ Last Exam 25.2% 与 31.8% 属于整体模型结果 |

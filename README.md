@@ -10,7 +10,7 @@
 
 正文配图保存在 `outputs/article-assets/`，使用相对路径引用。
 
-当前版本为 `v0.41-attention-version-boundaries`：3.3.1 明确历史方案与V4/V4.1的MQA核心计算，区分DSA策略延续与NSA命名。
+当前版本为 `v0.42-inference-evolution`：交换3.4两节顺序，先讲MTP/DSpark再讲CED，新增与Attention图统一风格的推理演进图。
 
 ## 讨论与资料
 
