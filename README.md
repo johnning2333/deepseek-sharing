@@ -10,13 +10,14 @@
 
 正文配图保存在 `outputs/article-assets/`，使用相对路径引用。
 
-当前版本为 `v0.14-agent-demand`：2.2 节用两段简短文字补充调用开销如何影响应用落地，再引出规模与开发者选择的判断。
+当前版本为 `v0.15-scan-first-writing`：2.2 节改为段首加粗要点、随后解释，并将已确认的行文偏好保存为写作技能。
 
 ## 讨论与资料
 
 - [逐章修改讨论稿](outputs/deepseek-strategy.revision-discussion.md)
 - [0731 同期竞争格局图的来源](outputs/0731-competition-source.md)
 - [Luna 定价时间线](outputs/luna-pricing-timeline.md)
+- [中文技术分享写作技能](outputs/technical-sharing-writing/SKILL.md)
 
 ## 版本管理
 

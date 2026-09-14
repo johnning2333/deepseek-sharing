@@ -1,0 +1,4 @@
+interface:
+  display_name: "中文技术分享写作"
+  short_description: "结论前置、层级克制、先举例再收束的中文技术分享写作规范"
+  default_prompt: "使用 $technical-sharing-writing 按照已确认的行文偏好撰写或修改这篇中文技术分享文章。"
