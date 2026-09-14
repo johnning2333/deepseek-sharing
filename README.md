@@ -10,7 +10,7 @@
 
 正文配图保存在 `outputs/article-assets/`，使用相对路径引用。
 
-当前版本为 `v0.42-inference-evolution`：交换3.4两节顺序，先讲MTP/DSpark再讲CED，新增与Attention图统一风格的推理演进图。
+当前版本为 `v0.43-later-chapters-review`：按前文定稿风格全面修订3.4至文末，理顺机制演进、图表和收益比较，并整合写作技能。
 
 ## 讨论与资料
 

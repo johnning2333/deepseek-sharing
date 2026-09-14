@@ -48,6 +48,7 @@
 | `v0.40-remove-text-screenshots` | 删除FP4 QAT、FP4 KV、SWA恢复、Single-Pass的原文段落截图及素材引用；保留论文图，同步配图规则。 |
 | `v0.41-attention-version-boundaries` | 标明3.3.1的历史范围、V4/V4.1共享KV的MQA方式与DSA筛选延续；区分NSA/DSA，保留用户V3.2说明。 |
 | `v0.42-inference-evolution` | 3.4.1 改为MTP到DSpark，3.4.2改为CED；同步引言、表格顺序与来源编号，补入推理加速演进图。 |
+| `v0.43-later-chapters-review` | 3.4—4全面返稿：先机制后比较、统一列表与背景/做法/收益、小节集中算账；压缩重复、保留原图和引用，合并并同步写作skill。 |
 
 ## 查看历史正文
 
