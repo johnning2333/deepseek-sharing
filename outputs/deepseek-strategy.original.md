@@ -124,6 +124,10 @@
 
 **V4 Flash 降低激活规模，V4.1 Flash 再扩大稀疏容量并加入记忆。** 细粒度专家、共享专家和无辅助损失负载均衡都已有基础，这里直接比较新变化。以下以完整尺寸的 V3/R1 主干为参照，R1 的蒸馏模型不在比较范围内。[V3 配置 §4.2](https://arxiv.org/html/2412.19437v2)、[R1 报告](https://arxiv.org/html/2501.12948v1)
 
+![V4 报告 Figure 2，第 6 页](article-assets/08-v4-architecture.png)
+
+*来源：[V4 报告 Figure 2，第 6 页](https://arxiv.org/pdf/2606.19348v1#page=6)。展示 MoE 与注意力在主干中的位置；这是 V4 系列架构图，V4.1 的改动见下表。*
+
 | 对比项 | V3/R1 主干 | V4 Flash | V4.1 Flash |
 | --- | --- | --- | --- |
 | 层数／隐藏宽度 | 61／7168 | 43／4096 | 40／5120，分为 20 层 encoder + 20 层 decoder |
@@ -170,6 +174,10 @@ V4.1 Flash 的[发布配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Fl
 
 - **量化感知训练让模型提前适应部署误差。** 以 V4 专家权重为例，训练时从 FP32 主权重量化到 FP4，再反量化到 FP8 参与前向计算，梯度通过直通估计更新主权重；推理与 rollout 则直接使用量化权重。这样，训练过程能接触量化误差，而优化器仍保留稳定的更新精度。[V3 报告 §3.3](https://arxiv.org/html/2412.19437v2)、[V4 报告 §5.2.1](https://arxiv.org/html/2606.19348v1#S5.SS2.SSS1)
 
+  ![V4 报告 §5.2.1，第 33 页](article-assets/09-fp4-qat.png)
+
+  *来源：[V4 报告 §5.2.1，第 33 页](https://arxiv.org/pdf/2606.19348v1#page=33)。原文截图：专家权重与索引器的 FP4 QAT，非独立架构图。*
+
   ```text
   FP32 主权重 → 量化成 FP4 → 反量化成 FP8 → 前向计算与损失
        ↑                                         │
@@ -179,6 +187,10 @@ V4.1 Flash 的[发布配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Fl
   这里的量化包含离散舍入，不能直接用普通导数穿过去。直通估计为反向传播提供近似梯度，让主权重继续更新；前向则始终看到量化后的误差。这个过程与训练结束后才压缩权重不同，模型可以在训练中调整到更适合低精度的位置。
 
 - **V4.1 把 FP4 扩展到主 KV，重点是长上下文的存储量。** 主缓存采用 E2M1 数值，每 16 个通道共享一个 E4M3 缩放因子；先完成 RoPE，再量化缓存，读取后反量化参与注意力。仅按这组数值和缩放计算，16 个值占 `16×4+8=72 bit`，平均每值 4.5 bit，说明实际体积还要计算缩放开销。局部 SWA 对误差更敏感，继续保留 FP8。[V4.1 §2.4.4](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
+
+  ![V4.1 报告 §2.4.4，第 14 页](article-assets/10-fp4-kv.png)
+
+  *来源：[V4.1 报告 §2.4.4，第 14 页](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf#page=14)。原文截图：主 KV 的格式、量化位置与 SWA 精度选择。*
 
 - **位宽减半不等于服务速度翻倍。** 缩放信息、反量化、内核支持和当前瓶颈都会影响收益；V4.1 主 KV 的 FP4 设计主要节省存储，SWA KV 则继续使用 FP8。[V4.1 报告 §2.4.4](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
 
@@ -196,6 +208,10 @@ V4.1 Flash 的[发布配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Fl
 
 - **MLA：压缩每条 KV，减少生成时的数据搬运。** MLA（Multi-head Latent Attention，多头潜在注意力）从 V2 开始使用，延续到 V3/R1。
 
+  ![V2 报告 Figure 3，第 7 页](article-assets/11-mla.png)
+
+  *来源：[V2 报告 Figure 3，第 7 页](https://arxiv.org/pdf/2405.04434v5#page=7)。阴影标出推理时缓存的表示。*
+
   **背景**：生成新 token 时，各注意力头都需要访问历史 KV。记录越宽、历史越长，显存占用和读取量越大，GPU 就可能花更多时间等数据。
 
   **做法**：将各头的内容 K、V 共同表示为较小的潜在向量，位置分量单独保存。计算时利用 `qᵀ(W_K c) = (W_Kᵀq)ᵀc`，先变换当前 Query，再直接与缓存的压缩向量打分；Value 也先在压缩空间加权汇总，再投影输出。这就是矩阵吸收，避免每步先展开全部历史 KV。[V2 §2.1](https://arxiv.org/html/2405.04434v5)
@@ -203,6 +219,10 @@ V4.1 Flash 的[发布配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Fl
   **收益**：减少每个历史位置的 KV 存储与读取量，但仍需处理全部历史位置。
 
 - **DSA：先用轻量索引器筛选，再对 Top-K 做主注意力。** DSA（DeepSeek Sparse Attention）在 V3.2 中引入，接着解决 MLA 尚未减少的历史访问范围。
+
+  ![V3.2 报告 Figure 2，第 4 页](article-assets/12-dsa.png)
+
+  *来源：[V3.2 报告 Figure 2，第 4 页](https://arxiv.org/pdf/2512.02556v1#page=4)。绿色部分是索引器与 Top-K 选择，主注意力读取选中的 KV。*
 
   **背景**：即使每条 KV 已经压小，每次仍对长历史计算完整注意力，成本依然很高。
 
@@ -224,6 +244,14 @@ V4.1 Flash 的[发布配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Fl
 
 - **CSA/HCA：用较细的稀疏读取与较粗的全局读取，组成混合注意力。** CSA（Compressed Sparse Attention，压缩稀疏注意力）和 HCA（Heavily Compressed Attention，重度压缩注意力）共同用于 V4 Flash：前两层仅使用 SWA，后续层交替采用 CSA、HCA，并各自配合局部滑动窗口。
 
+  ![V4 报告 Figure 3，第 9 页](article-assets/13-csa.png)
+
+  *来源：[V4 报告 Figure 3，第 9 页](https://arxiv.org/pdf/2606.19348v1#page=9)。CSA：压缩、索引选择与局部窗口共同参与。*
+
+  ![V4 报告 Figure 4，第 11 页](article-assets/14-hca.png)
+
+  *来源：[V4 报告 Figure 4，第 11 页](https://arxiv.org/pdf/2606.19348v1#page=11)。HCA：重度压缩后全读；与上图 CSA 在不同层混合使用。*
+
   **背景**：DSA 减少了本次读取，却仍要保存大量历史。继续压缩可以降低存储成本，但压得越重，组内细节越难保留。V4 Flash 因而在不同层安排两种压缩粒度，兼顾信息保留与整体开销。
 
   **做法**：CSA 保留较细的历史记录，再从中选择 Top-K；HCA 将历史压得更粗，直接读取全部压缩记录。两者通过层间表示传递共同参与同一次模型计算，形成以下分工：
@@ -240,9 +268,17 @@ V4.1 Flash 的[发布配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Fl
 
 - **CSA2：让不同层共用全局 KV，并减少重复筛选。** CSA2（第二代压缩稀疏注意力）是 V4.1 Flash 在这条路线上的进一步改进。
 
+  ![V4.1 报告 Figure 4，第 10 页](article-assets/15-csa2.png)
+
+  *来源：[V4.1 报告 Figure 4，第 10 页](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf#page=10)。绿色为当前层计算，黄色为复用状态，红色为复用选择。*
+
   **背景**：CSA/HCA 已减少每份历史的条目数，但各层仍独立保存全局缓存，CSA 层还会重复计算索引。这些跨层重复成为进一步优化的对象。
 
   **做法**：Full 层生成全局 KV 和位置选择；Reindex 层共用 KV，但用自己的索引 Query 重选；Reuse 层连位置选择也沿用。各层仍保留自己的主 Query 和局部 SWA。V4.1 Flash 的 encoder 每 6 层共用一份全局 KV，decoder 的 20 层共用一份；后续 decoder 索引器只在前层建立的候选池内筛选。[V4.1 §2.3、§4.2.1](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
+
+  ![V4.1 报告 Figure 5，第 11 页](article-assets/16-hierarchical-index.png)
+
+  *来源：[V4.1 报告 Figure 5，第 11 页](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf#page=11)。decoder 的首个 Full 层构建候选池，后续索引层在池内重选。*
 
   **收益**：减少独立缓存份数和重复索引，让 V4.1 Flash 在保留更多历史条目的同时控制总占用；收益还与 FP4 和整体配置共同相关。
 
@@ -266,7 +302,15 @@ V4.1 Flash 的[发布配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Fl
 
 - **暂时不用的历史移出显存，局部状态在需要时恢复。** Agent 等待工具返回时，可以保存全局前缀 KV，把显存让给其他请求；恢复时加载已有全局 KV，回放前缀末尾的短窗口补齐局部 SWA，再处理新增输入。V4 已讨论保存与重算的取舍，V4.1 将有界回放与 CED 配合，减少长期保存、传输的局部状态。[V4 §3.5](https://arxiv.org/html/2606.19348v1)、[V4.1 §3.2.1–3.2.2](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
 
+  ![V4 报告 Figure 6，第 22 页](article-assets/17-kv-layout.png)
+
+  *来源：[V4 报告 Figure 6，第 22 页](https://arxiv.org/pdf/2606.19348v1#page=22)。区分全局 KV 与局部 SWA、未压缩尾部状态。*
+
 - **收益来自少存、少搬，代价是短窗口重算和近似误差。** 多层 SWA 会间接依赖更早的输入，只回放最近窗口无法完全还原所有中间状态。V4.1 通过评估及 decoder 后训练适配这条路径；如果每轮新增内容很短，回放成本占比也会上升。因此这项优化需要同时看缓存占用、恢复耗时和任务质量。[V4.1 §3.2.2、§6](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
+
+  ![V4.1 报告 §3.2.2，第 20 页](article-assets/18-swa-replay.png)
+
+  *来源：[V4.1 报告 §3.2.2，第 20 页](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf#page=20)。原文截图：有界回放与 encoder 状态恢复。*
 
 ### 3.4 输入与输出阶段的推理加速
 
@@ -285,6 +329,10 @@ V4.1 Flash 的[发布配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Fl
 - **普通 decoder-only 模型必须让输入经过每一层，才能备齐各层的 KV。** 即使只想让模型继续回答，长提示词也要先走完整条计算路径。KV 命中可以复用旧输入，但工具返回的新内容或未命中的前缀，仍需要计算。CED 从这条依赖入手：如果上半部分的全局 KV 能由下半部分直接生成，就能跳过大量输入处理。
 
 - **CED 改变了 decoder 全局 KV 的来源。** V4.1 将 40 层分成 20 层 causal encoder 和 20 层 decoder，decoder 的全局 KV 直接由 encoder 最终隐藏状态投影得到。于是，大部分已知输入完成 encoder 计算后，就能为后续生成提供所需的全局状态。[V4.1 报告 §2.2](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
+
+  ![V4.1 报告 Figure 3，第 7 页](article-assets/19-ced.png)
+
+  *来源：[V4.1 报告 Figure 3，第 7 页](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf#page=7)。左侧 causal encoder、右侧 decoder，展示 CED 与 CSA2、Engram 的组合。*
 
   **CED 将全局 KV 的来源前移，decoder 自己的 Query 仍逐层计算。** 用 `H20` 表示 encoder 最后一层的输出，对 decoder 中需要生成新全局 KV 的层 `l`，有 `C_l = H20 × W_l^KV`，压缩权重也由 `H20` 投影得到；后续共享层再沿用对应缓存。各层仍可以有不同的投影权重，因此“来自同一隐藏状态”不意味着“所有层的 KV 完全相同”。
 
@@ -318,13 +366,25 @@ V4.1 Flash 的[发布配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Fl
 
 - **MTP 是 V3 已有的基础，Flash 的服务加速重点转向 DSpark。** V4 沿用 V3 的 MTP 训练配置；V4.1 则取消骨干预训练中的 MTP，在预训练结束后单独训练 DSpark。这里把 MTP 作为对照，重点解释 DSpark 怎样减少草稿耗时、改善候选衔接和避免无效验证。[V3 §2.2](https://arxiv.org/html/2412.19437v2#S2.SS2)
 
+  ![V3 报告 Figure 3，第 10 页](article-assets/20-mtp.png)
+
+  *来源：[V3 报告 Figure 3，第 10 页](https://arxiv.org/pdf/2412.19437v2#page=10)。作为演进起点；V4.1 骨干预训练不再采用 MTP。*
+
 - **DFlash 把主要草稿计算放到一次并行前向中。** 它利用目标模型中间特征作为上下文，为一组候选位置产生预测，从而避免每个草稿 token 都运行一遍完整的草稿网络。[DFlash 论文](https://arxiv.org/html/2602.06036v1)
+
+  ![DFlash 论文 Figure 2，第 4 页](article-assets/21-dflash.png)
+
+  *来源：[DFlash 论文 Figure 2，第 4 页](https://arxiv.org/pdf/2602.06036v1#page=4)。并行草稿网络使用目标模型特征。*
 
   **并行预测的弱点，是各位置还不知道前一个位置实际选了什么。** 用一个示意例子：上下文可以接“红色汽车”或“蓝色自行车”，两个位置各自预测时，可能混出另一种低概率组合。候选块越长，这种衔接问题越容易积累；前面一个位置被拒绝，后面即使单独看合理，也不能继续接受。
 
   DSpark 保留 DFlash 式的并行主体，让较重的 Transformer 一次产生各位置的基础 logits；随后只用很轻的顺序模块修正，而不为每个草稿位置重新执行整个网络。
 
 - **DSpark 同时处理候选衔接和验证浪费。** Markov head 让后续候选参考已经采样的前一个 token，缓解纯并行采样中的不一致；置信度头与调度器则结合接受概率、硬件吞吐曲线，裁掉收益偏低的后缀。这样可以少占用一些原本可能被其他请求使用的验证计算。[DSpark §3](https://arxiv.org/html/2607.05147v1)
+
+  ![DSpark 论文 Figure 1，第 5 页](article-assets/22-dspark.png)
+
+  *来源：[DSpark 论文 Figure 1，第 5 页](https://arxiv.org/pdf/2607.05147v1#page=5)。展示并行草稿、顺序修正、置信度调度和目标模型验证。*
 
   **Markov head 用前一个已采样 token，修正当前位置的基础预测。** 可以将其概括为 `当前位置 logits = 并行主体给出的 logits + 依赖前一 token 的修正项`，然后从左到右采样。重计算保持并行，轻量修正承担局部依赖。 具体实现用前一 token 的 ID 查出低维向量，再投影到词表，得到修正 logits；这相当于把词表大小平方的转移矩阵做低秩分解，避免增加一个完整的自回归草稿网络。V4.1 部署的草稿模块有 3 个 Transformer 块，一次产生 5 个草稿位置的基础预测；这属于该版本配置，并非 DSpark 的固定长度。[V4.1 §2.4.3](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
 
@@ -352,11 +412,19 @@ V4.1 Flash 的[发布配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Fl
 
 - **mHC 扩展了层间信息传递，也增加了实现负担。** 它维护多条残差流，将混合矩阵约束为非负、行列和为 1，以控制深层传播中的信号放大与衰减。更宽的残差带来额外读写，因此需要融合算子、重算和通信重叠来控制开销；不能把引入 mHC 本身直接记作一次推理降本。[mHC §3–4](https://arxiv.org/html/2512.24880v1)
 
+  ![mHC 论文 Figure 1，第 1 页](article-assets/23-mhc.png)
+
+  *来源：[mHC 论文 Figure 1，第 1 页](https://arxiv.org/pdf/2512.24880v1#page=1)。对比普通残差、HC 和受约束的 mHC。*
+
   **从残差连接到 HC，先增加的是层间传递的通道。** 普通残差可写成 `x_next = x + F(x)`；HC 保存多条残差流 `X`，先用系数 `A` 混合成子层输入，再用 `C` 把子层输出分配回各条流，同时用 `B` 混合原有残差：`X_next = B X + C F(A X)`。子层 `F` 仍处理原来的隐藏宽度，多出来的是外部流之间的组合。
 
   **mHC 约束残差混合矩阵，防止多层混合反复放大信号。** `B` 的元素非负，每行、每列之和为 1；因此每条新残差流是已有流的加权组合。模型通过归一化得到这样的矩阵。该约束控制的是残差混合路径，整个网络仍包含学习得到的子层输出及输入、输出映射；不能据此推断所有中间数值都不会增大。[mHC §3](https://arxiv.org/html/2512.24880v1#S3)
 
 - **Single-Pass mHC 调整依赖关系，为融合创造条件。** V4.1 将输入混合所用的系数错开一层，使残差更新、输入混合和系数预测能够在同次遍历中完成；部署时由 Mega-mHC 融合执行，并结合归一化与精度转换。这里省下的是重复读取和写回中间状态的开销。[V4.1 报告 §2.4.1](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
+
+  ![V4.1 报告 §2.4.1，第 13 页](article-assets/24-single-pass.png)
+
+  *来源：[V4.1 报告 §2.4.1，第 13 页](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf#page=13)。原文公式与实现说明截图：输入混合系数错开一块。*
 
   **原来的阻塞点，是本层输入混合必须等本层系数算完。** 系数预测需要对当前残差做跨隐藏维度的汇总。即使把残差更新和系数预测合并，仍要在汇总完成后再读一遍残差，才能用新系数做输入混合。Single-Pass 改用上一块已算好的输入混合系数：当前残差每个 tile 到达后，既能立即形成子层输入，也能累积下一块所需的系数。
 
@@ -377,6 +445,10 @@ V4.1 Flash 的[发布配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Fl
 - **Flash 放开路由节点限制后，更依赖专家并行把通信隐藏起来。** V3 已有无辅助损失路由偏置，V4 继续沿用，V4.1 再增加前文提到的分模态偏置。这里的重点转向执行：取消每 token 最多 4 个目标节点的约束后，怎样让更自由的路由不会变成长时间的多卡等待。[负载均衡论文](https://arxiv.org/abs/2408.15664)、[V4 §2.1、§3.1](https://arxiv.org/html/2606.19348v1)
 
   **一边传数据、一边做计算，可以减少多卡等待。** V3 的 DualPipe 训练流水线已经重视这种重叠；V4 在专家并行中进一步把分发、两段线性计算和聚合组织成细粒度流水，让部分数据传输与其他专家的计算同时推进。网络带宽和负载分布仍会影响可隐藏的等待时间。[V3 报告 §3.2](https://arxiv.org/html/2412.19437v2)、[V4 报告 §3.1](https://arxiv.org/html/2606.19348v1)
+
+  ![V4 报告 Figure 5，第 15 页](article-assets/25-expert-parallel.png)
+
+  *来源：[V4 报告 Figure 5，第 15 页](https://arxiv.org/pdf/2606.19348v1#page=15)。细粒度专家并行重叠；图内为理论调度对照，不代表整模型实测加速。*
 
   **流水的关键，是分成小批后让不同阶段同时工作。** 示意地看，可以在计算批次 A 的专家结果时，分发批次 B 的输入，并聚合前一批结果。原先依次经历的“传入 → 计算 → 传出”，在稳定阶段有机会部分重叠；理想耗时更接近最慢阶段，而实际还会有启动、收尾和资源争用。
 
