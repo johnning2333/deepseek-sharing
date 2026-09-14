@@ -10,7 +10,7 @@
 
 正文配图保存在 `outputs/article-assets/`，使用相对路径引用。
 
-当前版本为 `v0.37-attention-cost-accounting`：3.3.1/3.3.2 用统一例子算清读取、计算范围、单层压缩、跨层共享和实际全局KV占用收益。
+当前版本为 `v0.38-section-level-accounting`：3.3.1 和 3.3.2 各在小节末统一算账，删除逐要点的重复计算。
 
 ## 讨论与资料
 
