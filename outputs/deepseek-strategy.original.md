@@ -70,6 +70,8 @@
 
 ### 2.3 长期积累的效率路线
 
+把 DeepSeek 几代工作放在一起看，可以看到它一直在同时追问两件事：模型能达到怎样的能力，以及训练和使用这些能力要付出多少资源。下面这份论文清单，是观察这条路线的一组线索。
+
 | 模型 | 论文完整名称 | 论文日期 |
 | --- | --- | --- |
 | DeepSeek LLM | [DeepSeek LLM: Scaling Open-Source Language Models with Longtermism](https://arxiv.org/abs/2401.02954) | 2024/1/5 |
@@ -82,7 +84,13 @@
 | DeepSeek-V4 | [DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence](https://arxiv.org/abs/2606.19348) | 2026/4/26 |
 | DeepSeek-V4.1-Flash | [DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf) | 2026-09-10* |
 
-我们可以从这一连串的工作List里面看到，从始至终，DeepSeek在大模型领域一直非常强调Efficient，直接在标题里面出现的次数都非常多。即使标题里面没有出现的代表作，正文里其实也花了很多的篇幅介绍架构效率和推理效率优化。
+这条路线的连续性，体现在具体设计的继承与扩展上。V2 已经把 MoE 的稀疏计算和 MLA 的 KV 压缩作为核心结构，V3 明确继承了这两项经过验证的设计；到 V4.1，优化进一步延伸到跨层 KV 复用和输入阶段的计算减负。每一代面对的瓶颈和采用的手段有所变化，前面积累的结构与实现经验也在为后续工作提供基础。[V3 技术报告](https://arxiv.org/abs/2412.19437)、[V4.1 架构说明](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash)
+
+效率提升也为能力扩展留下了空间。以 V2 为例，它有 236B 总参数，但每个 token 只激活 21B 参数，使模型容量与每次计算的规模能够分别扩展；压缩 KV，则为更长的上下文或更多并发请求腾出了存储空间。这些例子让我更倾向于把效率理解为“有限资源下还能做到多少”：不同环节省下的开销，可以用来承载更大的模型容量、更长的上下文，或支撑更多实验与迭代。[V2 技术报告](https://arxiv.org/abs/2405.04434)
+
+模型结构之外，还需要系统实现把收益兑现出来。MoE 减少了每个 token 激活的计算量，同时也引入了专家之间的通信需求；DeepEP 就把专家并行通信作为独立问题进行优化。一次模型设计上的改进，能否真正提高训练效率或服务吞吐，还取决于数据如何搬运、算子如何执行，以及多张卡如何协同。从这些公开工作中，可以看到一条从架构延伸到系统的研发路线：识别瓶颈、调整设计、完成实现，再验证实际收益。[DeepEP 官方仓库](https://github.com/deepseek-ai/DeepEP)
+
+**在我看来，Flash 的性价比，是 DeepSeek 多年架构与系统投入在一个产品上的集中兑现。** 有了这些积累，效率优先的战略才有了能够持续落地的技术基础。
 
 ## 3. 从效率战略到技术执行
 
