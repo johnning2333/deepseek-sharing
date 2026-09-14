@@ -141,7 +141,7 @@ def flatten(fragment):
 def inventory():
     md = SOURCE.read_text()
     paths = re.findall(r'!\[[^\]]*\]\((article-assets/[^)]+)\)', md)
-    paths += ['technical-background.md','technical-sources.md','speculative-drafters-comparison.html']
+    paths += ['speculative-drafters-comparison.html']
     files = {'markdown': digest(SOURCE.read_bytes())}
     for p in dict.fromkeys(paths):
         f = ROOT/'outputs'/p
@@ -156,10 +156,6 @@ def prepare(state):
         item = state['media'][m[2]]
         return f'<img src="{item["token"]}" width="{item["width"]}" height="{item["height"]}"/>'
     md = re.sub(r'!\[([^\]]*)\]\((article-assets/[^)]+)\)', image, md)
-    for file in ['technical-background.md','technical-sources.md']:
-        token = state['media'][file]['token']
-        md = re.sub(r'\[([^\]]+)\]\('+re.escape(file)+r'\)',
-                    lambda m: '<source name="'+file+'" token="'+token+'"/>', md)
     h = (ROOT/'outputs/speculative-drafters-comparison.html').read_text()
     h = h.replace('</head>', '<meta name="use-iframe" content="true"><meta name="html-box-height-mode" content="auto"></head>')
     h = h.replace('</body>', '<style>#speculative-drafters-comparison{width:100%;max-width:100%;box-sizing:border-box}</style></body>')
@@ -172,9 +168,6 @@ def prepare(state):
     anchor = '#### 3.4.2 CED：减少输入阶段的计算'
     if md.count(anchor) != 1: raise ValueError('HTML insertion anchor changed')
     md = md.replace(anchor, '<html5-block path="@work/feishu-sync-cache/widget.html"></html5-block>\n\n'+anchor)
-    # Match the verified attachment-label adaptation, including its punctuation.
-    md = re.sub(r'路由评分、稳定措施和 Engram 查表流程的细节见(<source[^>]+/>)。',
-                r'路由评分、稳定措施和 Engram 查表流程详见附件：\1',md)
     md = re.sub(r'(\*\*\d{4}-\d{2}-\d{2}\*\*)\*',r'\1\\*',md)
     js = 'import{marked}from '+json.dumps(str(MARKED))+';let s="";for await(const c of process.stdin)s+=c;process.stdout.write(marked.parse(s));'
     r = subprocess.run([str(NODE),'--input-type=module','-e',js],input=md,text=True,capture_output=True,check=True)
