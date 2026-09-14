@@ -158,7 +158,8 @@ def prepare(state):
         return f'<img src="{item["token"]}" width="{item["width"]}" height="{item["height"]}"/>'
     md = re.sub(r'!\[([^\]]*)\]\((article-assets/[^)]+)\)', image, md)
     h = (ROOT/'outputs/speculative-drafters-comparison.html').read_text()
-    h = h.replace('</head>', '<meta name="use-iframe" content="true"><meta name="html-box-height-mode" content="auto"></head>')
+    if 'name="html-box-height-mode"' not in h:
+        h = h.replace('</head>', '<meta name="use-iframe" content="true"><meta name="html-box-height-mode" content="auto"></head>')
     h = h.replace('</body>', '<style>#speculative-drafters-comparison{width:100%;max-width:100%;box-sizing:border-box}</style></body>')
     if len(h.encode()) > 500000: raise ValueError('HTML block exceeds 500KB')
     CACHE.mkdir(parents=True,exist_ok=True)

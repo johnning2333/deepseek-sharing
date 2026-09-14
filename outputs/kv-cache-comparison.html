@@ -1022,10 +1022,10 @@ svg.lucide {
 }
 
 html>body{padding:0}</style>
-<meta name="use-iframe" content="true">
-<meta name="html-box-height-mode" content="auto">
 <meta name="description" content="V4.1 Flash、V4 Flash 与普通 Transformer 的全部 KV 分配和逐层访问对比演示。">
 <style>html,body{height:auto!important;overflow:visible!important}#kv-compare{width:100%;max-width:100%;box-sizing:border-box}</style>
+<meta name="use-iframe" content="true">
+<meta name="html-box-height-mode" content="auto">
 </head>
 <body>
 <div id="kv-compare">
@@ -1560,5 +1560,9 @@ q('#kc-prev').onclick=()=>{stop();layer=Math.max(1,layer-1);draw()};q('#kc-next'
 })();
 </script>
 
+<style id="feishu-expanded-height">
+html,body {height:auto!important;overflow:visible!important;}
+#kv-compare {min-height:1400px; height:auto; width:100%; max-width:100%; box-sizing:border-box;}
+</style>
 </body>
 </html>
