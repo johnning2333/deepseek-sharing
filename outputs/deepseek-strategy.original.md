@@ -343,8 +343,6 @@ V4.1 Flash 的[发布配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Fl
 
 - **并排看三种方案，区分重计算、Token 依赖与验证调度的改动。** [打开 MTP-1／DFlash／DSpark 对比演示](speculative-drafters-comparison.html)，沿着同一组候选 token，查看哪些计算串行执行、哪些并行完成，以及 DSpark 如何修正和裁剪草稿。
 
-  *恢复自[此前分享会话](https://chatgpt.com/share/6aa7b7f1-5b00-83ec-900d-05c523ecc42c)中的原 HTML。该图比较的是机制，MTP-1 连续调用的示意不代表 V3 原生配置了多个 MTP 深度。*
-
 #### 3.4.2 CED：减少输入阶段的计算
 
 - **CED：让 encoder 提供全局 KV，减少长输入经过 decoder 的计算。** CED（Causal Encoder-Decoder，因果编码器—解码器）是 V4.1 Flash 的输入加速结构。

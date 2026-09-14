@@ -7,3 +7,4 @@
 *.key
 *.pem
 __pycache__/
+/doc-fetch-resources/

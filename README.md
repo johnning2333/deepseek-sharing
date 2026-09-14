@@ -10,7 +10,7 @@
 
 正文配图保存在 `outputs/article-assets/`，使用相对路径引用。
 
-当前版本为 `v0.44-drafter-html`：恢复此前会话中的 MTP/DFlash/DSpark 对比 HTML，并在 3.4.1 末尾添加入口，保留用户删除的收益段。
+当前版本为 `v0.45-feishu-sync`：正文已同步到原飞书文档，保留原生表格与图片，并内嵌 MTP/DFlash/DSpark HTML 对比；核验记录见 outputs/feishu-sync.json。
 
 ## 讨论与资料
 
