@@ -10,7 +10,7 @@
 
 正文配图保存在 `outputs/article-assets/`，使用相对路径引用。
 
-当前版本为 `v0.20-reading-flow`：3.1 先列优化方向，再概括重点变化；全文简化抽象表述、调整技术讲解顺序，并同步写作技能。
+当前版本为 `v0.21-optimization-timeline`：3.1 表格新增 DeepSeek 对应优化动作、时间和来源链接。
 
 ## 讨论与资料
 
