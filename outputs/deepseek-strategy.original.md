@@ -198,7 +198,7 @@ V4.1 Flash 的[发布配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Fl
 
 #### 3.3.1 MLA 与 DSA：提高 KV 读取与注意力计算效率
 
-- **MLA：压缩每条 KV，减少生成时的数据搬运。** MLA（Multi-head Latent Attention，多头潜在注意力）从 V2 开始使用，延续到 V3/R1。
+- **MLA：压缩每条 KV，减少生成时的数据搬运。** MLA（Multi-head Latent Attention，多头潜在注意力）从 V2 开始使用，延续到 V3/R1/V3.2。
 
   ![V2 报告 Figure 3，第 7 页](article-assets/11-mla.png)
 
