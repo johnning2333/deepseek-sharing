@@ -10,7 +10,7 @@
 
 正文配图保存在 `outputs/article-assets/`，使用相对路径引用。
 
-当前版本为 `v0.45-feishu-sync`：正文已同步到原飞书文档，保留原生表格与图片，并内嵌 MTP/DFlash/DSpark HTML 对比；核验记录见 outputs/feishu-sync.json。
+当前版本为 `v0.46-sync-pipeline`：新增可复用飞书同步脚本，缓存素材、跳过无变更、优先局部改动，避免重复上传与Markdown导入返工。详见 [同步说明](scripts/FEISHU_SYNC.md)。
 
 ## 讨论与资料
 
