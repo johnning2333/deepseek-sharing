@@ -6,7 +6,7 @@
 
 | 正文位置 | 主要证据 | 核对重点 |
 | --- | --- | --- |
-| 第三章引入 | [DeepSeek 官方更新记录](https://api-docs.deepseek.com/updates/)的 2026-07-31 条目 | 0731 保持 V4 Preview 架构与规模，主要重新后训练 |
+| 版本口径 | [DeepSeek 官方更新记录](https://api-docs.deepseek.com/updates/)的 2026-07-31 条目 | 0731 保持 V4 Preview 架构与规模，主要重新后训练；本文涉及的 CED、CSA2 和 Engram 配置对应后续 V4.1，依据下列 V4.1 报告章节 |
 | 3.1 | [V3 报告](https://arxiv.org/html/2412.19437v2) §2、§3、§5.2；[V4 报告](https://arxiv.org/html/2606.19348v1) §1–3 | 前期训练与架构效率、后续长上下文与服务效率的重心概括；四类成本为本文分析框架 |
 | 3.2.1 | [DeepSeekMoE](https://arxiv.org/html/2401.06066v1) §3–4；[Engram](https://arxiv.org/html/2601.07372v1) §2；V4 §4.2.1；V4.1 §2.4.2 | 细粒度与共享专家的同预算实验；V4 Flash 与 Pro 配置区分；Engram 属于训练参数记忆 |
 | 3.2.2 | V3 §3.3；V4 §5.2.1；V4.1 §2.4.4 | FP8 混合训练；FP4 专家权重和索引器 QK；FP4 主 KV 与 FP8 SWA；训练模拟量化与推理的不同路径 |
