@@ -147,6 +147,10 @@
 
   **Engram 将这条思路从“按需算”推进到“按需读”。** MoE 选中专家后仍要执行 FFN，Engram 则根据近期 token 组合查出训练得到的向量，再由当前隐藏状态决定吸收多少信息。地址可以提前确定，读取便能与主干计算重叠，让一部分常见局部模式通过查表提供。V4.1 Flash 增加这块容量时，还移除了收益不足以抵偿实现成本的短卷积。它的取舍与前面的路由优化一致：保留有价值的能力，把反复发生的计算和数据搬运尽量压低。[Engram 论文 §2](https://arxiv.org/html/2601.07372v1)、[V4.1 §2.4.2](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
 
+  ![Engram 原论文架构图：N-gram 哈希查表、上下文门控及主干集成。](article-assets/05-engram-architecture.png)
+
+  *图源：[Engram 原论文 Figure 1，第 3 页](https://arxiv.org/pdf/2601.07372v1#page=3)。图中 Conv 为原始设计，V4.1 Flash 已移除该短卷积。*
+
 路由评分、稳定措施和 Engram 查表流程的细节见[技术背景补充](technical-background.md)。
 
 #### 3.2.2 FP4 与量化感知训练：精度和成本的取舍
