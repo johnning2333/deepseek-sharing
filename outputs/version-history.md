@@ -45,6 +45,7 @@
 | `v0.37-attention-cost-accounting` | 补齐各动作的量化收益及4096-token例子，区分理论局部对照、实际版本全局缓存与端到端性能。 |
 | `v0.38-section-level-accounting` | 将读取/计算与存储收益分别集中在对应小节末，各保留一张统一计算表，技术要点恢复简短收益说明。 |
 | `v0.39-original-figures` | 补入18张原始机制图或原文截图，覆盖MoE主干、FP4、MLA、DSA、CSA/HCA、CSA2、缓存、CED、MTP/DFlash/DSpark、mHC及专家并行；保留已有Engram图。 |
+| `v0.40-remove-text-screenshots` | 删除FP4 QAT、FP4 KV、SWA恢复、Single-Pass的原文段落截图及素材引用；保留论文图，同步配图规则。 |
 
 ## 查看历史正文
 

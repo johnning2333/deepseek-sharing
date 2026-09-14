@@ -83,13 +83,11 @@
 
 ## v0.39 原始机制配图
 
-截图从对应版本 PDF 直接渲染并裁去无关页边，未重绘原图。没有独立架构图的部分使用原文截图并在正文图注说明。
+截图从对应版本 PDF 直接渲染并裁去无关页边，未重绘原图。当前仅保留论文架构图、机制图；v0.40 已删除四张原文段落截图。
 
 | 本地素材 | 原始位置 | 说明 |
 | --- | --- | --- |
 | [图片](article-assets/08-v4-architecture.png) | [V4 报告 Figure 2，第 6 页](https://arxiv.org/pdf/2606.19348v1#page=6) | 展示 MoE 与注意力在主干中的位置；这是 V4 系列架构图，V4.1 的改动见下表。 |
-| [图片](article-assets/09-fp4-qat.png) | [V4 报告 §5.2.1，第 33 页](https://arxiv.org/pdf/2606.19348v1#page=33) | 原文截图：专家权重与索引器的 FP4 QAT，非独立架构图。 |
-| [图片](article-assets/10-fp4-kv.png) | [V4.1 报告 §2.4.4，第 14 页](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf#page=14) | 原文截图：主 KV 的格式、量化位置与 SWA 精度选择。 |
 | [图片](article-assets/11-mla.png) | [V2 报告 Figure 3，第 7 页](https://arxiv.org/pdf/2405.04434v5#page=7) | 阴影标出推理时缓存的表示。 |
 | [图片](article-assets/12-dsa.png) | [V3.2 报告 Figure 2，第 4 页](https://arxiv.org/pdf/2512.02556v1#page=4) | 绿色部分是索引器与 Top-K 选择，主注意力读取选中的 KV。 |
 | [图片](article-assets/13-csa.png) | [V4 报告 Figure 3，第 9 页](https://arxiv.org/pdf/2606.19348v1#page=9) | CSA：压缩、索引选择与局部窗口共同参与。 |
@@ -97,11 +95,9 @@
 | [图片](article-assets/15-csa2.png) | [V4.1 报告 Figure 4，第 10 页](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf#page=10) | 绿色为当前层计算，黄色为复用状态，红色为复用选择。 |
 | [图片](article-assets/16-hierarchical-index.png) | [V4.1 报告 Figure 5，第 11 页](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf#page=11) | decoder 的首个 Full 层构建候选池，后续索引层在池内重选。 |
 | [图片](article-assets/17-kv-layout.png) | [V4 报告 Figure 6，第 22 页](https://arxiv.org/pdf/2606.19348v1#page=22) | 区分全局 KV 与局部 SWA、未压缩尾部状态。 |
-| [图片](article-assets/18-swa-replay.png) | [V4.1 报告 §3.2.2，第 20 页](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf#page=20) | 原文截图：有界回放与 encoder 状态恢复。 |
 | [图片](article-assets/19-ced.png) | [V4.1 报告 Figure 3，第 7 页](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf#page=7) | 左侧 causal encoder、右侧 decoder，展示 CED 与 CSA2、Engram 的组合。 |
 | [图片](article-assets/20-mtp.png) | [V3 报告 Figure 3，第 10 页](https://arxiv.org/pdf/2412.19437v2#page=10) | 作为演进起点；V4.1 骨干预训练不再采用 MTP。 |
 | [图片](article-assets/21-dflash.png) | [DFlash 论文 Figure 2，第 4 页](https://arxiv.org/pdf/2602.06036v1#page=4) | 并行草稿网络使用目标模型特征。 |
 | [图片](article-assets/22-dspark.png) | [DSpark 论文 Figure 1，第 5 页](https://arxiv.org/pdf/2607.05147v1#page=5) | 展示并行草稿、顺序修正、置信度调度和目标模型验证。 |
 | [图片](article-assets/23-mhc.png) | [mHC 论文 Figure 1，第 1 页](https://arxiv.org/pdf/2512.24880v1#page=1) | 对比普通残差、HC 和受约束的 mHC。 |
-| [图片](article-assets/24-single-pass.png) | [V4.1 报告 §2.4.1，第 13 页](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf#page=13) | 原文公式与实现说明截图：输入混合系数错开一块。 |
 | [图片](article-assets/25-expert-parallel.png) | [V4 报告 Figure 5，第 15 页](https://arxiv.org/pdf/2606.19348v1#page=15) | 细粒度专家并行重叠；图内为理论调度对照，不代表整模型实测加速。 |

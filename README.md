@@ -10,7 +10,7 @@
 
 正文配图保存在 `outputs/article-assets/`，使用相对路径引用。
 
-当前版本为 `v0.39-original-figures`：为各技术介绍补入原论文图及原文机制截图，图注明确来源、图号和版本。
+当前版本为 `v0.40-remove-text-screenshots`：删除四张论文原文段落截图及图注，仅保留真正的论文配图。
 
 ## 讨论与资料
 

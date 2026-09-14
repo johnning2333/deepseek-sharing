@@ -174,10 +174,6 @@ V4.1 Flash 的[发布配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Fl
 
 - **量化感知训练让模型提前适应部署误差。** 以 V4 专家权重为例，训练时从 FP32 主权重量化到 FP4，再反量化到 FP8 参与前向计算，梯度通过直通估计更新主权重；推理与 rollout 则直接使用量化权重。这样，训练过程能接触量化误差，而优化器仍保留稳定的更新精度。[V3 报告 §3.3](https://arxiv.org/html/2412.19437v2)、[V4 报告 §5.2.1](https://arxiv.org/html/2606.19348v1#S5.SS2.SSS1)
 
-  ![V4 报告 §5.2.1，第 33 页](article-assets/09-fp4-qat.png)
-
-  *来源：[V4 报告 §5.2.1，第 33 页](https://arxiv.org/pdf/2606.19348v1#page=33)。原文截图：专家权重与索引器的 FP4 QAT，非独立架构图。*
-
   ```text
   FP32 主权重 → 量化成 FP4 → 反量化成 FP8 → 前向计算与损失
        ↑                                         │
@@ -187,10 +183,6 @@ V4.1 Flash 的[发布配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Fl
   这里的量化包含离散舍入，不能直接用普通导数穿过去。直通估计为反向传播提供近似梯度，让主权重继续更新；前向则始终看到量化后的误差。这个过程与训练结束后才压缩权重不同，模型可以在训练中调整到更适合低精度的位置。
 
 - **V4.1 把 FP4 扩展到主 KV，重点是长上下文的存储量。** 主缓存采用 E2M1 数值，每 16 个通道共享一个 E4M3 缩放因子；先完成 RoPE，再量化缓存，读取后反量化参与注意力。仅按这组数值和缩放计算，16 个值占 `16×4+8=72 bit`，平均每值 4.5 bit，说明实际体积还要计算缩放开销。局部 SWA 对误差更敏感，继续保留 FP8。[V4.1 §2.4.4](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
-
-  ![V4.1 报告 §2.4.4，第 14 页](article-assets/10-fp4-kv.png)
-
-  *来源：[V4.1 报告 §2.4.4，第 14 页](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf#page=14)。原文截图：主 KV 的格式、量化位置与 SWA 精度选择。*
 
 - **位宽减半不等于服务速度翻倍。** 缩放信息、反量化、内核支持和当前瓶颈都会影响收益；V4.1 主 KV 的 FP4 设计主要节省存储，SWA KV 则继续使用 FP8。[V4.1 报告 §2.4.4](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
 
@@ -308,10 +300,6 @@ V4.1 Flash 的[发布配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Fl
 
 - **收益来自少存、少搬，代价是短窗口重算和近似误差。** 多层 SWA 会间接依赖更早的输入，只回放最近窗口无法完全还原所有中间状态。V4.1 通过评估及 decoder 后训练适配这条路径；如果每轮新增内容很短，回放成本占比也会上升。因此这项优化需要同时看缓存占用、恢复耗时和任务质量。[V4.1 §3.2.2、§6](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
 
-  ![V4.1 报告 §3.2.2，第 20 页](article-assets/18-swa-replay.png)
-
-  *来源：[V4.1 报告 §3.2.2，第 20 页](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf#page=20)。原文截图：有界回放与 encoder 状态恢复。*
-
 ### 3.4 输入与输出阶段的推理加速
 
 **处理输入和生成输出，需要分别寻找加速空间。** Prefill 要消化一批已知 token，Decode 要不断产生新 token；前者可以改变输入的计算路径，后者可以减少大模型串行执行的轮数。
@@ -421,10 +409,6 @@ V4.1 Flash 的[发布配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Fl
   **mHC 约束残差混合矩阵，防止多层混合反复放大信号。** `B` 的元素非负，每行、每列之和为 1；因此每条新残差流是已有流的加权组合。模型通过归一化得到这样的矩阵。该约束控制的是残差混合路径，整个网络仍包含学习得到的子层输出及输入、输出映射；不能据此推断所有中间数值都不会增大。[mHC §3](https://arxiv.org/html/2512.24880v1#S3)
 
 - **Single-Pass mHC 调整依赖关系，为融合创造条件。** V4.1 将输入混合所用的系数错开一层，使残差更新、输入混合和系数预测能够在同次遍历中完成；部署时由 Mega-mHC 融合执行，并结合归一化与精度转换。这里省下的是重复读取和写回中间状态的开销。[V4.1 报告 §2.4.1](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
-
-  ![V4.1 报告 §2.4.1，第 13 页](article-assets/24-single-pass.png)
-
-  *来源：[V4.1 报告 §2.4.1，第 13 页](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf#page=13)。原文公式与实现说明截图：输入混合系数错开一块。*
 
   **原来的阻塞点，是本层输入混合必须等本层系数算完。** 系数预测需要对当前残差做跨隐藏维度的汇总。即使把残差更新和系数预测合并，仍要在汇总完成后再读一遍残差，才能用新系数做输入混合。Single-Pass 改用上一块已算好的输入混合系数：当前残差每个 tile 到达后，既能立即形成子层输入，也能累积下一块所需的系数。
 
