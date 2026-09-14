@@ -10,7 +10,7 @@
 
 正文配图保存在 `outputs/article-assets/`，使用相对路径引用。
 
-当前版本为 `v0.17-direct-phrasing`：写作技能补充直接陈述要点、避免刻意对照句与重复收尾的规则。
+当前版本为 `v0.18-chapters-complete`：第三、第四章已按现有大纲补全，包含机制说明、简化例子、版本边界及有来源的效果比较。
 
 ## 讨论与资料
 
@@ -18,6 +18,7 @@
 - [0731 同期竞争格局图的来源](outputs/0731-competition-source.md)
 - [Luna 定价时间线](outputs/luna-pricing-timeline.md)
 - [中文技术分享写作技能](outputs/technical-sharing-writing/SKILL.md)
+- [第三、第四章的来源与核对记录](outputs/technical-sources.md)
 
 ## 版本管理
 
