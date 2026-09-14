@@ -10,7 +10,7 @@
 
 正文配图保存在 `outputs/article-assets/`，使用相对路径引用。
 
-当前版本为 `v0.21-optimization-timeline`：3.1 表格新增 DeepSeek 对应优化动作、时间和来源链接。
+当前版本为 `v0.22-agent-efficiency-focus`：精简 3.1 的重心变化分析，突出 Agent 带来的长上下文与 token 开销。
 
 ## 讨论与资料
 
