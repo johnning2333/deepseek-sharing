@@ -10,7 +10,7 @@
 
 正文配图保存在 `outputs/article-assets/`，使用相对路径引用。
 
-当前版本为 `v0.28-engram-figure`：3.2.1 补入 Engram 原论文架构图，注明与 V4.1 Flash 的卷积差异。
+当前版本为 `v0.29-consistent-lists`：3.2.2 至文末统一并列要点列表，机制、公式和例子归入对应要点。
 
 ## 讨论与资料
 
