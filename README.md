@@ -10,7 +10,7 @@
 
 正文配图保存在 `outputs/article-assets/`，使用相对路径引用。
 
-当前版本为 `v0.22-agent-efficiency-focus`：精简 3.1 的重心变化分析，突出 Agent 带来的长上下文与 token 开销。
+当前版本为 `v0.23-technical-depth`：保留已确认的 3.1，扩写 3.2—3.5 的技术机制、演进原因、推导和示例，区分主体详解与背景概括。
 
 ## 讨论与资料
 
