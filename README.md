@@ -10,7 +10,7 @@
 
 正文配图保存在 `outputs/article-assets/`，使用相对路径引用。
 
-当前版本为 `v0.35-attention-focused-explanation`：3.3 分别突出 KV 读取计算与存储效率，沿图按背景、做法、收益讲解，并加入官方缓存占用演进图。
+当前版本为 `v0.36-hybrid-attention`：CSA/HCA 合并为混合注意力整体讲解，明确层间交替与局部窗口分工。
 
 ## 讨论与资料
 
