@@ -42,5 +42,20 @@
     },
     "remote_changes_preserved": true,
     "full_sync_cache": "not rebased; reconcile remote edits before any future full rebuild"
+  },
+  "last_html_height_adjustment": {
+    "synced_at": "2026-09-17T06:50:24.621833+00:00",
+    "scope": "3.4.1 MTP/DFlash/DSpark HTML",
+    "revision_after": 1759,
+    "block_id": "doxcn4Rzc1ugLOjtZGYN6AnXDeg",
+    "verification": {
+      "rendered_height_px": 2685,
+      "reference_html_height_px": 2685,
+      "rendered_width_px": 909.5,
+      "html_readback": "exact match",
+      "other_html": "unchanged",
+      "all_other_blocks": "exact match"
+    },
+    "change": "Remove obsolete html/body min-height:100% rule; match the following HTML block height."
   }
 }
