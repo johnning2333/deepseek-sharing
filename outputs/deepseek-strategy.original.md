@@ -89,7 +89,13 @@
 | DeepSeek-V4 | DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence [\[11\]](https://arxiv.org/abs/2606.19348) | 2026/4/26 |
 | DeepSeek-V4.1-Flash | DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression [\[12\]](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf) | 2026-09-10* |
 
-**Flash 的性价比体现了长期效率投入的积累。** 对 DeepSeek 而言，效率既是资源约束下的选择，也逐渐成为一条能够持续积累的研发路线。接下来，就要把视角从战略选择转向具体执行，看看“效率优先”如何被拆解成模型、训练和推理服务中的一个个技术问题。
+**Flash 的性价比体现了长期效率投入的积累。** 对 DeepSeek 而言，效率既是资源约束下的选择，也逐渐成为一条能够持续积累的研发路线。
+
+### 2.4 推理效率也是 RL 规模化的前提
+
+**优化推理，也是在解决 RL 的关键卡点：rollout。** 大模型的强化学习需要先生成回答或与环境交互，得到一批轨迹（rollout），再根据奖励更新参数。长推理、多轮工具调用和同题多次采样，都会放大这笔生成开销；少数特别长的轨迹还会拖慢整批训练。V4.1 报告明确将 rollout 的长尾问题列为训练效率的主要瓶颈。 [\[12，§5.2\]](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
+
+**要大规模探索有效的 RL 训练范式，优化推理是绕不过去的门槛。** 推理更快、更省，同样的预算才有空间覆盖更多任务、尝试更长的交互，并反复比较不同的奖励与训练方案。V4.1 的 DSpark 就同时用于在线服务和 RL 采样加速。效率投入因此有两份回报：降低当下的服务成本，也扩大下一轮模型训练的探索空间。 [\[12，§2.4.3\]](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
 
 ## 3. 从效率战略到技术执行
 
