@@ -71,5 +71,28 @@
       "html_content": "both exact match",
       "visual_layout": "not inspected in Feishu UI"
     }
+  },
+  "last_chapter2_sync": {
+    "synced_at": "2026-09-17T07:42:36.481513+00:00",
+    "revision_after": 1813,
+    "scope": "chapter 2 and previously requested first-person cleanup",
+    "headings": [
+      "2.1 老板视角：资源、商业竞争与人才组织",
+      "2.2 产品视角：让足够好的能力大规模可用",
+      "2.3 R&D 视角：为下一代模型扩大探索空间"
+    ],
+    "new_uploads": 1,
+    "existing_agi_image": "reused original higher-resolution image; moved after organization paragraph",
+    "verification": {
+      "chapter2_text_links_tables": "matched local XML",
+      "paper_table": "original block and all cells preserved",
+      "native_tables": 10,
+      "images": 21,
+      "html5_blocks": 2,
+      "html_content": "both exact match",
+      "unrelated_blocks": "exact match",
+      "visual_layout": "inspected chapter 2 headings, product/R&D text, table and illustration placement in Feishu UI"
+    },
+    "full_sync_cache": "not rebased; preserve remote edits before future rebuild"
   }
 }
