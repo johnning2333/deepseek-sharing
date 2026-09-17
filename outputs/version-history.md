@@ -55,6 +55,7 @@
 | `v0.47-latest-feishu-sync` | 同步最新正文，复用素材，保留在线列宽调整；支持多HTML回读与本地入口转换，修复导入字符异常后核验全部内容。 |
 | `v0.48-citation-links` | Link numbered citations in Feishu and Markdown; verify all references and fix UTF-8 streaming in the sync converter. |
 | `v0.49-taller-html` | Increase both embedded HTML content areas to a 1400px minimum with automatic height; preserve content and interactions. |
+| `v0.50-html-grid-spacing` | Fix stretched grid rows in the 3.4.1 HTML; use natural content height and top alignment. Local rendering and Feishu HTML readback verified. |
 
 ## 查看历史正文
 
