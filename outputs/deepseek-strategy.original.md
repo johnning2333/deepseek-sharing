@@ -95,6 +95,10 @@
 | DeepSeek-V4 | DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence [\[11\]](https://arxiv.org/abs/2606.19348) | 2026/4/26 |
 | DeepSeek-V4.1-Flash | DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression [\[12\]](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf) | 2026-09-10* |
 
+![老板、产品与 R&D 三个视角：有限资源、规模化使用与 rollout 成本，共同指向提升推理效率。](article-assets/27-efficiency-three-perspectives.png)
+
+*三个视角汇到同一方向：提升推理效率，让有限资源同时支撑商业规模、产品体验和研发探索。*
+
 ## 3. 从效率战略到技术执行
 
 **效率战略需要拆成具体的优化目标，再落实到技术选择与工程执行。** 沿着第二章的分析，接下来可以从降低训练成本、支撑更长上下文、提高生成速度等目标出发，逐一找到计算、缓存和通信中的主要瓶颈，再看 DeepSeek 如何选择优化环节，将架构设计、训练方法与服务系统配合起来，最终把局部改进转化为整体效率。
