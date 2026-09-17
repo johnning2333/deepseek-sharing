@@ -23,5 +23,24 @@
   "html_block_ids": [
     "doxcnS8Ap9FfD7cijDTINzUNPeg",
     "doxcn1gZkbbIOyS5Om1jkZw1TOd"
-  ]
+  ],
+  "last_partial_sync": {
+    "synced_at": "2026-09-17T06:28:24.707029+00:00",
+    "scope": "CSA2 section in 3.3.2",
+    "revision_before": 1751,
+    "revision_after": 1756,
+    "mode": "five native block replacements; unchanged resources reused",
+    "verification": {
+      "target_text_links_table": "matched local CSA2 XML",
+      "all_other_blocks": "exact match with remote before update",
+      "native_tables": 10,
+      "images": 20,
+      "html5_blocks": 2,
+      "html_content": "both exact match",
+      "visual_layout": "not inspected in Feishu UI",
+      "html_runtime": "not tested in Feishu UI"
+    },
+    "remote_changes_preserved": true,
+    "full_sync_cache": "not rebased; reconcile remote edits before any future full rebuild"
+  }
 }
