@@ -1,0 +1,15 @@
+{
+  "original_path": "/Users/zhangn16/Documents/paper_read/research/model-market-timeline-2026/model-pricing-timeline.html",
+  "original_sha256": "d4149d9a621c011c26428dd7a22987740698535fbc06a7a816b7cafd23b02467",
+  "original_snapshot_date": "2026-09-11",
+  "adaptation": "Preserved original data, bundled D3 and application; removed unused Floating UI, tabs and Lucide helpers to meet Feishu 500KB limit. Added a scroll viewport fitted to the bottom of the price timeline heading.",
+  "data_sha256": "405eb9cc352f3d4cf197e4fbd996c768a6d56a7f3d0bd77cad71daa36fc13ae4",
+  "display_end_heading": "价格直接放在时间轴上",
+  "complete_timeline": "retained and accessible by scrolling inside the embed",
+  "bytes": 370452,
+  "verified_feishu_viewport": {
+    "width_px": 909.5,
+    "height_px": 541,
+    "heading_bottom_gap_px": 2.6953125
+  }
+}

@@ -119,5 +119,20 @@
     "all_other_blocks": "exact match",
     "html_content": "both exact match",
     "visual_layout": "not separately inspected; native paragraph replacement"
+  },
+  "last_competition_timeline_sync": {
+    "synced_at": "2026-09-17T09:15:40.785537+00:00",
+    "status": "verified",
+    "revision": 1870,
+    "block_id": "doxcndpuFRHFBte5OF9c1EBBApg",
+    "html_readback": "exact match",
+    "visual_viewport_height_px": 541,
+    "heading_bottom_px": 538.3046875,
+    "remaining_gap_px": 2.6953125,
+    "svg_charts": 2,
+    "full_content_scroll_height_px": 6852,
+    "other_blocks": "unchanged; export reference-map renumbering only on initial insertion",
+    "placement": "1.2 after Chu-Han callout",
+    "html5_blocks": 3
   }
 }
