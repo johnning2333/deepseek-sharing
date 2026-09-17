@@ -258,21 +258,35 @@ V4.1 Flash 的发布配置 [\[18\]](https://huggingface.co/deepseek-ai/DeepSeek-
 
   **收益**：通过不同层的压缩粒度分工，减少全局缓存和读取开销；局部窗口保留近期细节。整体收益按混合布局合计。
 
-- **CSA2：让不同层共用全局 KV，并减少重复筛选。** CSA2（第二代压缩稀疏注意力）是 V4.1 Flash 在这条路线上的进一步改进。
+- **CSA2：用更轻的序列压缩保留历史，再通过跨层共享和分层索引降低开销。** CSA2（第二代压缩稀疏注意力）同时调整了历史压缩方式、缓存共享方式和 indexer 的工作路径。
 
   ![V4.1 报告 Figure 4，第 10 页](article-assets/15-csa2.png)
 
   *来源：V4.1 报告 Figure 4，第 10 页 [\[12\]](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)。绿色为当前层计算，黄色为复用状态，红色为复用选择。*
 
-  **背景**：CSA/HCA 已减少每份历史的条目数，但各层仍独立保存全局缓存，CSA 层还会重复计算索引。这些跨层重复成为进一步优化的对象。
+  **压缩比例变小，缓存改为跨层共享。** V4 Flash 的 CSA/HCA 分别按 4:1、128:1 缩短历史；V4.1 Flash 的 encoder CSA2 改为 **2:1**，每两个相邻位置聚合一条全局 KV，decoder 则为 **1:1**，每个位置保留一条。压缩器也去掉了 CSA 的窗口重叠和压缩内部的绝对位置嵌入。以 4096-token 历史为例，实际层序如下：
 
-  **做法**：Full 层生成全局 KV 和位置选择；Reindex 层共用 KV，但用自己的索引 Query 重选；Reuse 层连位置选择也沿用。各层仍保留自己的主 Query 和局部 SWA。V4.1 Flash 的 encoder 每 6 层共用一份全局 KV，decoder 的 20 层共用一份；后续 decoder 索引器只在前层建立的候选池内筛选。 [\[12，§2.3、§4.2.1\]](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
+  | 位置（从第 1 层计数） | 序列压缩比例 | 每份全局 KV 的条目数 | 跨层共享方式 |
+  | --- | --- | ---: | --- |
+  | encoder 第 1–2 层 | 仅局部 SWA | 无全局 KV | 各层独立保存局部窗口 |
+  | encoder 第 3–20 层 | 2:1 | 2048 | 每 6 层一组，Full + 5 层 Reuse，共 3 份全局 KV |
+  | decoder 第 21–40 层 | 1:1 | 4096 | 20 层共用 1 份全局 KV，每 4 层更新一次选择 |
+
+  decoder 的 1:1 指不合并序列位置，仍会做 KV 投影、量化和稀疏读取；结合 CED，它的全局 KV 来自 encoder 最终表示。这样既保留较细的历史，又通过减少独立缓存份数控制总量。 [\[12，§2.3、§4.2.1\]](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf) [\[18\]](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/config.json)
+
+  **三种模式，把“共享内容”和“共享选择”分开。** Full 生成主 KV、索引 K 和 Top-K；Reindex 共用主 KV 与索引 K，用本层的索引 Query 重新选位置；Reuse 连 Top-K 也沿用，不再运行 indexer。decoder 第 21 层为 Full，第 25、29、33、37 层为 Reindex，其余为 Reuse。各层仍计算自己的主 Query、局部 SWA KV 和注意力输出，局部窗口保持 128 个位置。 [\[12，§2.3.1、§4.2.1\]](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
+
+  **Indexer 的索引 K，改为从主 KV 投影得到。** V4 CSA 从隐藏状态分别走主 KV 和索引 K 的压缩路径；CSA2 先形成主 KV，再投影出索引 K，共享主 KV 的层也共用对应的索引 K。它既减少独立压缩路径，也避免各层重复生成、保存索引状态。索引 K 用于筛选位置，主 KV 用于实际注意力，两者职责仍然不同。 [\[12，§2.3\]](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
 
   ![V4.1 报告 Figure 5，第 11 页](article-assets/16-hierarchical-index.png)
 
-  *来源：V4.1 报告 Figure 5，第 11 页 [\[12\]](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)。decoder 的首个 Full 层构建候选池，后续索引层在池内重选。*
+  *来源：V4.1 报告 Figure 5，第 11 页 [\[12\]](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)。decoder 首个 Full 层建立共享候选池，后续 Reindex 层在池内各自选 Top-512。*
 
-  **收益**：减少独立缓存份数和重复索引，让 V4.1 Flash 在保留更多历史条目的同时控制总占用；收益还与 FP4 和整体配置共同相关。
+  **分层索引，让后续 indexer 少扫描历史。** decoder 首个 Full 层先对全部因果可见位置打分，选出自己要读的 Top-512；同时把位置按每 8 个一块分组，以块内最高分作为块分数，选出至多 2048 块，组成至多 **16384 个位置的候选池**。后续 Reindex 层只在这个池内重新打分、各选 Top-512，Reuse 层直接沿用最近的选择。候选池限定搜索范围，Top-512 才决定实际读取哪些全局 KV；这套候选限制也在后训练中适配。 [\[12，§2.3.2、§4.2.1\]](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
+
+  首个 Full 层仍需扫描完整历史，分层索引省下的是后续索引层的扫描量。在本节 4096-token 示例中，候选池可以覆盖全部历史；随着上下文超过候选池上限，这项节省才更明显。
+
+  **收益**：较轻的压缩保留更细的历史，跨层共享减少缓存份数，索引复用与候选池减少重复筛选；再配合 FP4，共同降低长上下文的存储与读取开销。
 
 ![DeepSeek 历代模型每 token 全局 KV 缓存占用：V1 为389120字节，V3.2为48068字节，V4 Flash为3514字节，V4.1 Flash为890字节。](article-assets/07-kv-cache-evolution.png)
 
