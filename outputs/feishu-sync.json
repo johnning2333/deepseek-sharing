@@ -108,5 +108,16 @@
       "html_content": "both exact match",
       "visual_layout": "fraction, symbol explanation and position before MTP verified in Feishu UI"
     }
+  },
+  "last_upstream_insight_sync": {
+    "synced_at": "2026-09-17T09:00:18.386846+00:00",
+    "status": "verified",
+    "revision": 1850,
+    "block_id": "doxcnyMU67MSRd1JEaSAdeaVptb",
+    "scope": "4.2 second point using latest author wording",
+    "updated_blocks": 1,
+    "all_other_blocks": "exact match",
+    "html_content": "both exact match",
+    "visual_layout": "not separately inspected; native paragraph replacement"
   }
 }
