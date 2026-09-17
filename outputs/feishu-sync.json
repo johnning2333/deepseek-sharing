@@ -94,5 +94,19 @@
       "visual_layout": "inspected chapter 2 headings, product/R&D text, table and illustration placement in Feishu UI"
     },
     "full_sync_cache": "not rebased; preserve remote edits before future rebuild"
+  },
+  "last_dspark_formula_sync": {
+    "synced_at": "2026-09-17T08:26:49.569455+00:00",
+    "revision_after": 1832,
+    "scope": "3.4.1 before MTP, after existing speculative decoding illustration",
+    "formula_block_id": "doxcnNPC3ogMqWI3HQspD5Rx1Ub",
+    "native_equations": 1,
+    "verification": {
+      "formula_source": "exact match",
+      "text_and_links": "exact match",
+      "all_other_blocks": "exact match",
+      "html_content": "both exact match",
+      "visual_layout": "fraction, symbol explanation and position before MTP verified in Feishu UI"
+    }
   }
 }
