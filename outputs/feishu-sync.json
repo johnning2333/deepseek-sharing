@@ -57,5 +57,19 @@
       "all_other_blocks": "exact match"
     },
     "change": "Remove obsolete html/body min-height:100% rule; match the following HTML block height."
+  },
+  "last_rl_section_sync": {
+    "synced_at": "2026-09-17T07:11:35.933543+00:00",
+    "scope": "2.4 body and 2.3 transition",
+    "revision_after": 1778,
+    "preserved_remote_title": "2.4 RL大规模尝试的必要优化",
+    "new_paragraphs": 2,
+    "analogy_included": false,
+    "verification": {
+      "new_text_and_links": "matched local XML",
+      "all_other_blocks": "exact match",
+      "html_content": "both exact match",
+      "visual_layout": "not inspected in Feishu UI"
+    }
   }
 }
